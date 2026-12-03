@@ -1,6 +1,6 @@
 "use client";
 
-import FetchTasksAction from "@/action/fetchTasks.action";
+import { FetchTasksAction } from "@/action/fetchTasks.action";
 import { useEffect, useState } from "react";
 import type { Task} from "@/lib/generated/prisma/client"
 import { toast } from "sonner";
@@ -23,12 +23,12 @@ export function useTasks () {
     }
 
     useEffect(() => {
-        getTasks();
-    });
+        void getTasks();
+    }, []);
 
     return {
         tasks,
         loading,
-        refetch: getTasks()
+        refetch: getTasks
     }
 }

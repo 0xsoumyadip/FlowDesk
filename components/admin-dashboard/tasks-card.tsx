@@ -1,6 +1,12 @@
-import { PieChart } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Pie, ResponsiveContainer } from "recharts";
+import { Pie, PieChart, ResponsiveContainer } from "recharts";
+
+const taskData = [
+  { status: "Planning", value: 4 },
+  { status: "In Progress", value: 7 },
+  { status: "Done", value: 12 },
+  { status: "Delayed", value: 3 },
+];
 
 export default function TasksCard () {
     return (

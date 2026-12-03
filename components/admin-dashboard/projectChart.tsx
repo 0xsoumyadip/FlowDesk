@@ -49,10 +49,11 @@ export default function ProjectOverview({
           </p>
         </div>
 
-        <Button asChild variant="outline">
-          <Link href="/admin/projects">
-            View All
-          </Link>
+        <Button
+          variant="outline"
+          render={<Link href="/admin/projects" />}
+        >
+          View All
         </Button>
       </CardHeader>
 
@@ -150,10 +151,11 @@ export default function ProjectOverview({
                   </div>
 
                   {/* Footer */}
-                  <Button asChild className="w-full">
-                    <Link href={`/admin/project/${project.id}`}>
-                      View Project
-                    </Link>
+                  <Button
+                    className="w-full"
+                    render={<Link href={`/admin/project/${project.id}`} />}
+                  >
+                    View Project
                   </Button>
                 </CardContent>
               </Card>
