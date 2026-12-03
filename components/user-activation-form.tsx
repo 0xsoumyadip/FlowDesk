@@ -9,11 +9,9 @@ import ActivateUserAction from "@/action/activateUser.action";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
-interface UserActivationFormProps {
-  token?: string;
-}
-
-export default function UserActivationForm({ token }: UserActivationFormProps) {
+export default function UserActivationForm() {
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isPending, setIsPending] = useState(false);
@@ -24,7 +22,7 @@ export default function UserActivationForm({ token }: UserActivationFormProps) {
     setIsPending(true);
 
     try{
-        const { error} = await ActivateUserAction({token, password, confirmPassword});
+        const { error} = await ActivateUserAction({email, otp, password, confirmPassword});
         if(error) {
             toast.error(error);
         } else {
@@ -36,24 +34,6 @@ export default function UserActivationForm({ token }: UserActivationFormProps) {
     }
   }
 
-  if (!token) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
-        <Card className="w-full max-w-md">
-          <CardContent className="py-10 text-center">
-            <h2 className="text-2xl font-bold text-red-600">
-              Invalid Invitation
-            </h2>
-
-            <p className="mt-3 text-muted-foreground">
-              This activation link is invalid.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
       <Card className="w-full max-w-lg shadow-xl">
@@ -63,14 +43,36 @@ export default function UserActivationForm({ token }: UserActivationFormProps) {
           </CardTitle>
 
           <p className="text-center text-muted-foreground">
-            Create your password to activate your FlowDesk account.
+            Verify the code sent to your email, then create your password.
           </p>
         </CardHeader>
 
         <CardContent>
           <form className="space-y-6" onSubmit={handleSubmit}>
-            {/* Hidden Token */}
-            <input type="hidden" name="token" value={token} />
+            <div className="space-y-2">
+              <Label htmlFor="email">Email address</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="otp">Verification code</Label>
+              <Input
+                id="otp"
+                inputMode="numeric"
+                maxLength={8}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                placeholder="8-digit code"
+                autoComplete="one-time-code"
+              />
+            </div>
 
             <div className="space-y-2">
               <Label>Password</Label>

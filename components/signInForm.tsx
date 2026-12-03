@@ -133,6 +133,16 @@ export default function SignInForm() {
           </Link>
           for free
         </p>
+
+        <p className="text-center text-sm text-slate-600">
+          Received an invitation?{" "}
+          <Link
+            href="/activate"
+            className="font-semibold text-[#1E638A] underline-offset-2 hover:text-[#0B3051]"
+          >
+            Activate your account
+          </Link>
+        </p>
       </form>
     </div>
   );

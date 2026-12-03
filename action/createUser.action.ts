@@ -1,8 +1,12 @@
 "use server";
 
 import { GenerateEmployeeId } from "@/lib/employee/generateEmployeeId";
-import { generateInvitationToken } from "@/lib/employee/generateInvitationToken";
+import {
+  generateInvitationOtp,
+  hashInvitationOtp,
+} from "@/lib/employee/generateInvitationToken";
 import { sendEmail } from "@/lib/employee/sendEmail";
+import { getEmailErrorMessage } from "@/lib/employee/email";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { CreateUserSchema } from "@/lib/validations/createUserSchema";
@@ -58,7 +62,8 @@ export default async function CreateUserAction(data: CreateUserActionProps) {
     }
 
     const employeeId = await GenerateEmployeeId();
-    const invitationToken = generateInvitationToken();
+    const invitationOtp = generateInvitationOtp();
+    const invitationToken = hashInvitationOtp(email, invitationOtp);
     const invitationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     await prisma.user.create({
@@ -78,24 +83,23 @@ export default async function CreateUserAction(data: CreateUserActionProps) {
     });
 
     const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
-    const activationLink = `${appUrl.replace(/\/$/, "")}/activate?token=${invitationToken}`;
+    const activationUrl = `${appUrl.replace(/\/$/, "")}/activate`;
 
     try {
       await sendEmail({
         email,
         employeeName: name,
         employeeId,
-        joiningDate,
         designation,
         department,
-        activationLink,
+        otp: invitationOtp,
+        activationUrl,
       });
     } catch (error) {
       console.error("Invitation email delivery failed:", error);
       return {
         error: null,
-        warning:
-          "User was created, but the invitation email could not be sent. Check the email settings and resend the invitation.",
+        warning: `User was created, but the invitation email could not be sent. ${getEmailErrorMessage(error)}`,
       };
     }
 

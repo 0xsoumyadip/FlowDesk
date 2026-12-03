@@ -72,7 +72,7 @@ Cloudinary, Gmail, Google OAuth, and GitHub OAuth are only needed for the featur
    EMAIL_PASS=""
    ```
 
-   `EMAIL_PASS` should be a Gmail app password, not your normal Gmail password. If email is not configured, an administrator can still create a user, but the app will report that the invitation message could not be delivered.
+   `EMAIL_USER` must be the full Gmail address. `EMAIL_PASS` must be a 16-character Google App Password, not your normal Gmail password. Create one from your Google Account's **Security > 2-Step Verification > App passwords** settings. You can paste it with Google's spaces; the app removes whitespace automatically. Set both values in the environment where the app runs, then restart/redeploy it. If email is not configured, an administrator can still create a user, but the app will report that the invitation message could not be delivered.
 
 3. Generate the Prisma client and apply the existing migrations.
 

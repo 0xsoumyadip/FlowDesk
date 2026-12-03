@@ -1,19 +1,9 @@
 import UserActivationForm from "@/components/user-activation-form";
 
-interface ActivatePageProps {
-  searchParams: Promise<{
-    token?: string;
-  }>;
-}
-
-export default async function ActivatePage({
-  searchParams,
-}: ActivatePageProps) {
-  const { token } = await searchParams;
-
+export default function ActivatePage() {
   return (
    <div>
-    <UserActivationForm token={token} />
+    <UserActivationForm />
    </div>
   );
 }

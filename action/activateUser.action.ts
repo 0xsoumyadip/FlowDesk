@@ -2,23 +2,27 @@
 
 import prisma from "@/lib/prisma";
 import { hashedPassword } from "@/lib/bcrypt";
+import { hashInvitationOtp } from "@/lib/employee/generateInvitationToken";
 import { ActivateUserSchema } from "@/lib/validations/activateUserSchema";
 import { randomUUID } from "crypto";
 
 interface ActivateUserActionProps {
-  token?: string;
+  email: string;
+  otp: string;
   password: string;
   confirmPassword: string;
 }
 
 export default async function ActivateUserAction({
-  token,
+  email,
+  otp,
   password,
   confirmPassword,
 }: ActivateUserActionProps) {
   try {
     const validation = ActivateUserSchema.safeParse({
-      token,
+      email,
+      otp,
       password,
       confirmPassword,
     });
@@ -28,20 +32,21 @@ export default async function ActivateUserAction({
     }
 
     const user = await prisma.user.findUnique({
-      where: { invitationToken: validation.data.token },
+      where: { email: validation.data.email },
       select: { id: true },
     });
 
     if (!user) {
-      return { error: "Invitation token is invalid or expired." };
+      return { error: "The verification code is invalid or expired." };
     }
 
     const passwordHash = await hashedPassword(validation.data.password);
+    const otpHash = hashInvitationOtp(validation.data.email, validation.data.otp);
     const activated = await prisma.$transaction(async (tx) => {
       const consumedInvitation = await tx.user.updateMany({
         where: {
-          id: user.id,
-          invitationToken: validation.data.token,
+          email: validation.data.email,
+          invitationToken: otpHash,
           invitationExpires: { gt: new Date() },
         },
         data: {
@@ -69,7 +74,7 @@ export default async function ActivateUserAction({
     });
 
     if (!activated) {
-      return { error: "Invitation token is invalid or expired." };
+      return { error: "The verification code is invalid or expired." };
     }
 
     return { error: null };

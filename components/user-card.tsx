@@ -14,12 +14,14 @@ import { User } from "@/lib/generated/prisma/client";
 import ConfirmDialog from "@/components/confirm-dialog";
 import UpdateUserAction from "@/action/updateUser.action";
 import RemoveUserAction from "@/action/removeUser.action";
+import SendEmailAction from "@/action/sendEmail.action";
 
 export default function UserCard() {
   const [userList, setUserList] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [dialog, setDialog] = useState<"upgrade" | "delete" | null>(null);
+  const [resendingUserId, setResendingUserId] = useState<string | null>(null);
 
   const description = useEffect(() => {
     async function fetchUser() {
@@ -74,6 +76,24 @@ export default function UserCard() {
 
     setUserList(newUserList);
     setDialog(null);
+  }
+
+  async function handleResendInvitation(user: User) {
+    setResendingUserId(user.id);
+    try {
+      const { error } = await SendEmailAction(user.id);
+      if (error) {
+        toast.error(error);
+        return;
+      }
+
+      toast.success(`A new verification code was sent to ${user.email}.`);
+    } catch (error) {
+      console.error("Unable to resend invitation:", error);
+      toast.error("Unable to resend the invitation. Please try again.");
+    } finally {
+      setResendingUserId(null);
+    }
   }
 
   return (
@@ -190,6 +210,16 @@ export default function UserCard() {
 
               {/* Footer */}
               <div className="mt-5 grid grid-flow-col justify-end gap-2">
+                {!user.emailVerified && (
+                  <Button
+                    variant="outline"
+                    disabled={resendingUserId === user.id}
+                    onClick={() => handleResendInvitation(user)}
+                  >
+                    {resendingUserId === user.id ? "Sending..." : "Resend code"}
+                  </Button>
+                )}
+
                 <Button
                   className="bg-blue-300 text-blue-900 hover:bg-blue-400"
                   onClick={() => {
