@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, Users, ArrowRight } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowRight, CalendarDays, CheckCircle2, FolderKanban, Users } from "lucide-react";
 import Image from "next/image";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import EmptyState from "@/components/empty-state";
+import Loading from "../loading";
 
 import { ProjectStatus, TaskStatus } from "@/lib/generated/prisma/enums";
 import { useEffect, useState } from "react";
-import Loading from "../loading";
 import { GetManyProjectsAction } from "@/action/getPorject.action";
 import { toast } from "sonner";
 
@@ -33,8 +35,10 @@ interface RecentProjectCardProps {
 }
 
 export default function RecentProjectCard() {
+  const pathname = usePathname();
+  const isAdmin = pathname.startsWith("/admin");
   const [projectList, setProjectList] = useState<RecentProjectCardProps[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchProjects() {
@@ -62,30 +66,39 @@ export default function RecentProjectCard() {
     fetchProjects();
   }, []);
 
+  if (loading) {
+    return <Loading />;
+  }
+
   return (
-    <section>
-      {loading ? (
-        <Loading />
+    <section className="space-y-4">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-sm font-semibold tracking-tight text-foreground">
+            Recent projects
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            A quick view of your team&apos;s active work.
+          </p>
+        </div>
+
+        <Link
+          href={isAdmin ? "/admin/projects" : "/projects"}
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          View all
+          <ArrowRight className="size-3.5" />
+        </Link>
+      </div>
+
+      {projectList.length === 0 ? (
+        <EmptyState
+          icon={FolderKanban}
+          title="No projects yet"
+          description="Create a project to start tracking tasks and progress."
+        />
       ) : (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-lg font-semibold text-slate-900">Recent projects</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                A quick view of your team&apos;s active work.
-              </p>
-            </div>
-
-            <Link
-              href="/admin/projects"
-              className="inline-flex h-7 shrink-0 items-center gap-2 rounded-lg px-2.5 text-[0.8rem] font-medium transition-colors hover:bg-muted hover:text-foreground"
-            >
-              View all
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {projectList.slice(0, 3).map((project) => {
             const completedTasks = project.tasks.filter(
               (task) => task.status === TaskStatus.DONE,
@@ -95,73 +108,82 @@ export default function RecentProjectCard() {
               : 0;
 
             return (
-            <Card
-              key={project.id}
-              className="overflow-hidden rounded-2xl border-slate-200 shadow-none transition-all hover:-translate-y-1 hover:shadow-md"
-            >
-              <CardContent className="grid gap-4 p-5">
-                <div className="grid grid-cols-[auto_1fr] items-start gap-3">
-                  <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-                    {project.image ? (
-                      <Image
-                        src={project.image}
-                        alt={project.name}
-                        fill
-                        className="object-cover"
-                        sizes="48px"
-                      />
-                    ) : (
-                      <div className="h-full w-full bg-slate-200" />
-                    )}
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="truncate text-base font-semibold text-slate-900">
-                        {project.name}
-                      </h2>
-                      <Badge className="shrink-0">{project.status.replace("_", " ")}</Badge>
+              <Card
+                key={project.id}
+                className="transition-colors hover:border-muted-foreground/25"
+              >
+                <CardContent className="grid gap-4">
+                  <div className="flex items-start gap-3">
+                    <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                      {project.image ? (
+                        <Image
+                          src={project.image}
+                          alt={project.name}
+                          fill
+                          className="object-cover"
+                          sizes="40px"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                          <FolderKanban className="size-4" />
+                        </div>
+                      )}
                     </div>
-                    <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground">
-                      {project.description ?? "No description provided."}
-                    </p>
-                  </div>
-                </div>
 
-                <div className="grid gap-2">
-                  <div className="grid grid-cols-[1fr_auto] text-sm">
-                    <span className="text-muted-foreground">Progress</span>
-                    <span className="font-medium text-slate-700">{progress}%</span>
-                  </div>
-                  <Progress value={progress} className="h-2" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-sm">
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">Leader</p>
-                    <p className="mt-1 truncate font-medium">{project.leader.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="truncate text-sm font-semibold tracking-tight text-foreground">
+                          {project.name}
+                        </h3>
+                        <Badge variant="secondary" className="shrink-0">
+                          {project.status.replaceAll("_", " ")}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                        {project.description ?? "No description provided."}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-[auto_1fr] items-center gap-2 self-end">
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                    <span>{project.members.length} Members</span>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">Progress</span>
+                      <span className="font-medium tabular-nums text-foreground">
+                        {progress}%
+                      </span>
+                    </div>
+                    <Progress value={progress} />
                   </div>
 
-                  <div className="grid grid-cols-[auto_1fr] items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
-                    <span>{completedTasks}/{project.tasks.length} done</span>
-                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 border-t border-border pt-3.5 text-xs">
+                    <div className="col-span-2 min-w-0">
+                      <p className="text-muted-foreground">Leader</p>
+                      <p className="mt-0.5 truncate font-medium text-foreground">
+                        {project.leader.name}
+                      </p>
+                    </div>
 
-                  <div className="grid grid-cols-[auto_1fr] items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                    <span>{project.endDate.toLocaleDateString()}</span>
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <Users className="size-3.5 shrink-0" />
+                      <span>{project.members.length} members</span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <CheckCircle2 className="size-3.5 shrink-0" />
+                      <span>
+                        {completedTasks}/{project.tasks.length} done
+                      </span>
+                    </div>
+
+                    <div className="col-span-2 flex items-center gap-1.5 text-muted-foreground">
+                      <CalendarDays className="size-3.5 shrink-0" />
+                      <span>{project.endDate.toLocaleDateString()}</span>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
             );
           })}
-          </div>
         </div>
       )}
     </section>

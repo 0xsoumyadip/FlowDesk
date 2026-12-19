@@ -1,7 +1,7 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import UpdateProfileAction from "@/action/update-profile.action";
 import { useAuth } from "@/lib/auth-context";
+import { cn } from "@/lib/utils";
 
 export default function EditProfileForm() {
   const [isPending, setIsPending] = useState(false);
@@ -64,7 +65,6 @@ export default function EditProfileForm() {
 
       let image = "";
 
-      // Only upload if a file is selected
       if (selectedFile) {
         const uploadFormData = new FormData();
         uploadFormData.append("file", selectedFile);
@@ -106,7 +106,7 @@ export default function EditProfileForm() {
         if (result.data) {
           setSession(result.data);
         }
-        toast.success("Profile updated successfully..");
+        toast.success("Profile updated successfully.");
         router.refresh();
       }
     } catch {
@@ -117,58 +117,78 @@ export default function EditProfileForm() {
   }
 
   return (
-    <Card className="w-full rounded-[18px] bg-[#FDFEFF] shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-      <CardHeader className="pb-4 sm:pb-5">
-        <CardTitle className="text-[22px] font-semibold text-[#0E2040] sm:text-[26px]">
-          Edit Profile
-        </CardTitle>
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>Profile information</CardTitle>
+        <CardDescription>
+          Update your details and refresh your public profile.
+        </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-5">
-        <form onSubmit={handleSubmit}>
-          <div className="grid gap-5 md:grid-cols-2 md:gap-x-7">
-            <div className="space-y-2">
-              <Label className="text-xs text-[#5E6366]">Name</Label>
-
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="name">Name</Label>
               <Input
                 id="name"
                 name="name"
                 placeholder="Enter your name"
-                className="h-12 rounded-lg border-[#CFD3D5] px-3 text-sm placeholder:text-[#ABAFB1]"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label className="text-xs text-[#5E6366]">Phone Number</Label>
-
+            <div className="space-y-1.5">
+              <Label htmlFor="phone">Phone number</Label>
               <Input
                 id="phone"
                 name="phone"
-                placeholder="Phone No."
-                className="h-12 rounded-lg border-[#CFD3D5] px-3 text-sm placeholder:text-[#ABAFB1]"
+                placeholder="Phone number"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label className="text-xs text-[#5E6366]">Job Role</Label>
-
+            <div className="space-y-1.5">
+              <Label htmlFor="designation">Job role</Label>
               <Input
                 id="designation"
                 name="designation"
-                placeholder="Enter your niche.."
-                className="h-12 rounded-lg border-[#CFD3D5] px-3 text-sm placeholder:text-[#ABAFB1]"
+                placeholder="Enter your role"
               />
             </div>
 
-            <div className="space-y-2 md:col-span-2">
-              <Label className="text-xs text-[#5E6366]">Profile Image</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="address">Location</Label>
+              <Input
+                id="address"
+                name="address"
+                placeholder="City, country"
+              />
+            </div>
 
-              <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="profileImage">Profile image</Label>
+
+              <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                  <ImageUp className="h-5 w-5 text-blue-600" />
-                  <span className="text-sm text-gray-600">
-                    Change profile image
-                  </span>
+                  {previewUrl ? (
+                    <Avatar className="size-10">
+                      <AvatarImage
+                        src={previewUrl}
+                        alt="Selected profile image preview"
+                      />
+                    </Avatar>
+                  ) : (
+                    <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+                      <ImageUp className="size-4" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {selectedFile ? selectedFile.name : "Upload a new photo"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      JPG, PNG, or WebP up to 5 MB
+                    </p>
+                  </div>
                 </div>
 
                 <input
@@ -182,47 +202,20 @@ export default function EditProfileForm() {
 
                 <label
                   htmlFor="profileImage"
-                  className="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "cursor-pointer",
+                  )}
                 >
                   {selectedFile ? "Change image" : "Choose image"}
                 </label>
-
-                {selectedFile && (
-                  <p className="text-xs text-muted-foreground">
-                    {selectedFile.name}
-                  </p>
-                )}
-
-                {previewUrl && (
-                  <Avatar className="h-16 w-16">
-                    <AvatarImage
-                      src={previewUrl}
-                      alt="Selected profile image preview"
-                    />
-                  </Avatar>
-                )}
               </div>
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label className="text-xs text-[#5E6366]">Address</Label>
-
-              <Input
-                id="address"
-                name="address"
-                placeholder="Enter your city and country name.."
-                className="h-12 rounded-lg border-[#CFD3D5] px-3 text-sm placeholder:text-[#ABAFB1]"
-              />
             </div>
           </div>
 
-          <div className="flex justify-center pt-5">
-            <Button
-              type="submit"
-              disabled={isPending}
-              className="h-10.5 w-full rounded-xl bg-[#5570F1] text-base font-normal hover:bg-[#4863ea] sm:w-34"
-            >
-              {isPending ? "Saving..." : "Save Changes"}
+          <div className="flex justify-end border-t border-border pt-5">
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Saving..." : "Save changes"}
             </Button>
           </div>
         </form>

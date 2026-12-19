@@ -1,12 +1,12 @@
 import {
+  BarChart3,
   FolderKanban,
   LayoutDashboard,
   ListTodo,
-  Settings,
+  UserRound,
   Users,
-  BarChart3,
+  type LucideIcon,
 } from "lucide-react";
-import { LucideIcon } from "lucide-react";
 
 export type SidebarLinksProps = {
   label: string;
@@ -36,13 +36,11 @@ export const sidebarLinks: SidebarLinksProps[] = [
     icon: ListTodo,
   },
   {
-    label: "Settings",
+    label: "Profile",
     href: "/profile",
     adminHref: "/admin/profile",
-    icon: Settings,
+    icon: UserRound,
   },
-
-  // Admin only
   {
     label: "Users",
     href: "/admin/users",

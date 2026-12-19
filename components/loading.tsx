@@ -1,11 +1,10 @@
+import { Loader2 } from "lucide-react";
+
 export default function Loading() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50">
-      <h1 className="mb-4 text-3xl font-bold text-blue-600">FlowDesk</h1>
-
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-
-      <p className="mt-4 text-gray-500">Preparing your workspace...</p>
+    <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/20">
+      <Loader2 className="size-5 animate-spin text-muted-foreground" />
+      <p className="text-sm text-muted-foreground">Loading...</p>
     </div>
   );
 }

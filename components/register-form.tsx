@@ -13,7 +13,6 @@ import { useRouter } from "next/navigation";
 
 export default function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const router = useRouter();
 
@@ -37,150 +36,112 @@ export default function SignUpForm() {
       toast.error(error);
       setIsPending(false);
     } else {
-      toast.success("Registration successful.");
+      toast.success("Registration successful. You can now sign in.");
       router.push("/signin");
     }
   }
 
   return (
-    <div className="w-full max-w-md">
+    <div className="w-full">
       <div className="mb-6">
-        <h2 className="text-3xl font-semibold tracking-tight text-slate-900">
-          Create an account
-        </h2>
-
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Start managing projects with a clean FlowDesk workspace.
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          Create your account
+        </h1>
+        <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+          Start managing projects and tasks in a calm workspace.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label
-            htmlFor="name"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Full name
-          </label>
+        <div className="space-y-1.5">
+          <Label htmlFor="name">Full name</Label>
           <Input
             type="text"
             id="name"
             name="name"
             autoComplete="name"
-            placeholder="Enter your name.."
-            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-[#1E638A] focus-visible:ring-2 focus-visible:ring-[#9AC3D7]/50"
+            placeholder="Your name"
+            className="h-10"
+            required
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="email"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Email address
-          </label>
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email address</Label>
           <Input
             type="email"
             id="email"
             name="email"
             autoComplete="email"
-            placeholder="Enter your email.."
-            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-[#1E638A] focus-visible:ring-2 focus-visible:ring-[#9AC3D7]/50"
+            placeholder="you@company.com"
+            className="h-10"
+            required
           />
         </div>
 
-        <div className="relative">
-          <label
-            htmlFor="password"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Password
-          </label>
-          <Input
-            type={showPassword ? "text" : "password"}
-            id="password"
-            name="password"
-            autoComplete="new-password"
-            placeholder="Create a password"
-            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 pr-10 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-[#1E638A] focus-visible:ring-2 focus-visible:ring-[#9AC3D7]/50"
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="password">Password</Label>
+            <div className="relative">
+              <Input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                autoComplete="new-password"
+                placeholder="Min. 8 characters"
+                className="h-10 pr-10"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? (
+                  <EyeOff className="size-4" />
+                ) : (
+                  <Eye className="size-4" />
+                )}
+              </button>
+            </div>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-[2.45rem] text-slate-500 transition hover:text-slate-800"
-            aria-label={showPassword ? "Hide password" : "Show password"}
-          >
-            {showPassword ? (
-              <Eye className="size-4" />
-            ) : (
-              <EyeOff className="size-4" />
-            )}
-          </button>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm-password">Confirm password</Label>
+            <Input
+              type={showPassword ? "text" : "password"}
+              id="confirm-password"
+              name="confirmPassword"
+              autoComplete="new-password"
+              placeholder="Re-enter password"
+              className="h-10"
+              required
+            />
+          </div>
         </div>
 
-        <div className="relative">
-          <label
-            htmlFor="confirm-password"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Confirm password
-          </label>
-          <Input
-            type={showConfirmPassword ? "text" : "password"}
-            id="confirm-password"
-            name="confirmPassword"
-            autoComplete="new-password"
-            placeholder="Re-enter password"
-            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 pr-10 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-[#1E638A] focus-visible:ring-2 focus-visible:ring-[#9AC3D7]/50"
-          />
-
-          <button
-            type="button"
-            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            className="absolute right-3 top-[2.45rem] text-slate-500 transition hover:text-slate-800"
-            aria-label={
-              showConfirmPassword
-                ? "Hide confirmed password"
-                : "Show confirmed password"
-            }
-          >
-            {showConfirmPassword ? (
-              <Eye className="size-4" />
-            ) : (
-              <EyeOff className="size-4" />
-            )}
-          </button>
-        </div>
-
-        <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-600">
-          <Checkbox
-            id="terms"
-            className="mt-0.5 size-4 rounded border-slate-300 data-[state=checked]:bg-[#1E638A] data-[state=checked]:text-white"
-          />
-          <Label htmlFor="terms" className="cursor-pointer font-normal">
-            I agree to the Terms & Conditions and Privacy Policy.
+        <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
+          <Checkbox id="terms" className="mt-0.5" />
+          <Label htmlFor="terms" className="cursor-pointer text-xs leading-5 font-normal text-muted-foreground">
+            I agree to the Terms of Service and Privacy Policy.
           </Label>
         </div>
 
-        <Button
-          type="submit"
-          disabled={isPending}
-          className="h-11 w-full cursor-pointer rounded-xl bg-[#0B3051] text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#09253f] hover:shadow-md"
-        >
+        <Button type="submit" disabled={isPending} className="h-10 w-full">
           {isPending ? "Creating account..." : "Create account"}
         </Button>
-
-        <p className="text-center text-sm text-slate-600">
-          Already have an account?{" "}
-          <Link
-            href="/signin"
-            className="font-semibold text-[#1E638A] underline-offset-2 hover:text-[#0B3051]"
-          >
-            Log in
-          </Link>
-        </p>
       </form>
+
+      <p className="mt-5 text-center text-xs text-muted-foreground">
+        Already have an account?{" "}
+        <Link
+          href="/signin"
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
+          Sign in
+        </Link>
+      </p>
     </div>
   );
 }

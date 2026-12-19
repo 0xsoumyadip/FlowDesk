@@ -1,20 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { Palette } from "lucide-react";
+
+import { buttonVariants } from "@/components/ui/button";
 import GetStartedButton from "@/components/get-started-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Palette, Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth-context";
+import { cn } from "@/lib/utils";
 
 export default function Navbar() {
-  const router = useRouter();
   const { session } = useAuth();
 
   const normalizedRole = session?.role?.toUpperCase();
-  const profile = normalizedRole === "ADMIN" ? "/admin/profile" : "/profile";
+  const profileHref = normalizedRole === "ADMIN" ? "/admin/profile" : "/profile";
   const userName = session?.name ?? "User";
   const initials =
     userName
@@ -25,80 +24,57 @@ export default function Navbar() {
       .toUpperCase() || "U";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-xl">
-      <div className="container mx-auto flex flex-wrap h-16 items-center justify-between gap-4 px-4 lg:px-8">
-        {/* Logo */}
+    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight"
+          className="flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg sm:h-11 sm:w-11">
-            <Palette
-              size={34}
-              className="text-[#1E638A] sm:size-10"
-              strokeWidth={2}
-            />
-          </div>
-
-          <span className="hidden text-[#0B3051] md:block">FlowDesk</span>
+          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(16,24,40,0.12)]">
+            <Palette className="size-[18px]" strokeWidth={2.2} />
+          </span>
+          <span className="text-[15px] font-semibold tracking-tight text-foreground">
+            FlowDesk
+          </span>
         </Link>
 
-        {/* Right Section */}
-        <div className="flex flex-1 min-w-0 items-center justify-end gap-3 md:gap-4">
-          {/* Search */}
-          <div className="relative hidden sm:block flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
-            <Input placeholder="Search..." className="h-10 w-full pl-10" />
-          </div>
-
+        <nav className="flex items-center gap-1.5 sm:gap-2">
           {session ? (
             <>
-              {/* Desktop User */}
               <Link
-                href={profile}
-                className="hidden items-center gap-3 lg:flex"
+                href={profileHref}
+                className="hidden items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted sm:flex"
               >
-                <div className="text-right">
-                  <p className="text-sm font-medium">{userName}</p>
-                </div>
-
-                <Avatar className="h-10 w-10">
+                <span className="hidden text-sm font-medium text-foreground lg:inline">
+                  {userName}
+                </span>
+                <Avatar className="size-8">
                   {session.image ? (
-                    <AvatarImage src={session.image} />
+                    <AvatarImage src={session.image} alt={userName} />
                   ) : (
-                    <AvatarFallback>{initials}</AvatarFallback>
+                    <AvatarFallback className="text-xs font-semibold">
+                      {initials}
+                    </AvatarFallback>
                   )}
                 </Avatar>
               </Link>
-
-              {/* Mobile */}
-              <Link href={profile} className="lg:hidden">
-                <Avatar className="h-10 w-10">
-                  {session.image ? (
-                    <AvatarImage src={session.image} />
-                  ) : (
-                    <AvatarFallback>{initials}</AvatarFallback>
-                  )}
-                </Avatar>
-              </Link>
+              <GetStartedButton />
             </>
           ) : (
             <>
-              <div className="hidden items-center gap-2 lg:flex">
-                <Button variant="ghost" onClick={() => router.push("/signin")}>
-                  Login
-                </Button>
-
-                <GetStartedButton />
-              </div>
-
-              <div className="lg:hidden">
-                <GetStartedButton />
-              </div>
+              <Link
+                href="/signin"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "hidden sm:inline-flex",
+                )}
+              >
+                Sign in
+              </Link>
+              <GetStartedButton />
             </>
           )}
-        </div>
+        </nav>
       </div>
     </header>
   );

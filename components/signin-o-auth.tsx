@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { signIn } from "@/lib/auth-client";
 import { toast } from "sonner";
@@ -34,21 +35,30 @@ export default function SignInOAuth({ provider, signUp }: SignInOAuthProps) {
     });
   }
 
-  const action = signUp ? "Up" : "In";
-  const providerName = provider === "google" ? "Google" : "Github";
-  const initial = provider === "google" ? "G" : "GH";
+  const action = signUp ? "Sign up" : "Sign in";
+  const providerName = provider === "google" ? "Google" : "GitHub";
 
   return (
     <Button
+      type="button"
       variant="outline"
       onClick={handleClick}
       disabled={isPending}
-      className="h-11 w-full justify-center rounded-xl border-slate-200 bg-white text-sm font-medium text-slate-700 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-slate-50 hover:text-slate-900 hover:shadow-md"
+      className="h-10 w-full justify-center gap-2"
     >
-      <span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-600">
-        {initial}
+      {isPending ? (
+        <Loader2 className="size-4 animate-spin" />
+      ) : (
+        <span
+          aria-hidden
+          className="flex size-5 items-center justify-center rounded text-xs font-semibold text-muted-foreground"
+        >
+          {provider === "google" ? "G" : "GH"}
+        </span>
+      )}
+      <span className="truncate">
+        {action} with {providerName}
       </span>
-      Sign {action} with {providerName}
     </Button>
   );
 }

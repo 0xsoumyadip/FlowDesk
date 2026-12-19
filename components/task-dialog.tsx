@@ -16,16 +16,20 @@ import { TaskPriority, TaskStatus } from "@/lib/generated/prisma/enums";
 import AddCommentForm from "./addComment-form";
 
 const statusStyles: Record<TaskStatus, string> = {
-  PLANNING: "bg-yellow-100 text-yellow-700",
-  IN_PROGRESS: "bg-blue-100 text-blue-700",
-  DONE: "bg-green-100 text-green-700",
-  DELAYED: "bg-red-100 text-red-700",
+  PLANNING:
+    "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  IN_PROGRESS:
+    "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+  DONE: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  DELAYED:
+    "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
 };
 
 const priorityStyles: Record<TaskPriority, string> = {
-  LOW: "bg-slate-100 text-slate-700",
-  MEDIUM: "bg-orange-100 text-orange-700",
-  HIGH: "bg-red-100 text-red-700",
+  LOW: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  MEDIUM:
+    "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+  HIGH: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
 };
 
 type TaskWithRelations = Prisma.TaskGetPayload<{
@@ -62,6 +66,26 @@ export default function TaskDialog({
 }: TaskDialogProps) {
   if (!task) return null;
 
+  const details = [
+    {
+      label: "Project",
+      icon: Flag,
+      value: task.project?.name ?? "No project",
+    },
+    {
+      label: "Due date",
+      icon: CalendarDays,
+      value: task.dueDate
+        ? task.dueDate.toLocaleDateString()
+        : "No due date",
+    },
+    {
+      label: "Comments",
+      icon: MessageCircle,
+      value: String(task._count.comments),
+    },
+  ];
+
   return (
     <Dialog
       open={open}
@@ -69,21 +93,16 @@ export default function TaskDialog({
         if (!value) onClose();
       }}
     >
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl">
-            {task.title}
-          </DialogTitle>
-
-          <DialogDescription>
-            Task information and progress.
-          </DialogDescription>
+          <DialogTitle>{task.title}</DialogTitle>
+          <DialogDescription>Task information and details.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
           <div className="flex flex-wrap gap-2">
             <Badge className={statusStyles[task.status]}>
-              {task.status.replace("_", " ")}
+              {task.status.replaceAll("_", " ")}
             </Badge>
 
             <Badge className={priorityStyles[task.priority]}>
@@ -93,93 +112,62 @@ export default function TaskDialog({
 
           <Separator />
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="flex items-start gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground">
+                <User className="size-4" />
+              </div>
 
-            <div className="flex items-center gap-3">
-              <User className="h-5 w-5 text-primary" />
-
-              <div>
-                <p className="text-xs text-muted-foreground">
-                  Assigned To
-                </p>
-
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">Assigned to</p>
                 <div className="mt-1 flex items-center gap-2">
-                  <Avatar className="h-8 w-8">
+                  <Avatar className="size-6">
                     <AvatarImage src={task.assignee?.image ?? ""} />
-                    <AvatarFallback>
+                    <AvatarFallback className="text-[10px]">
                       {task.assignee?.name?.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
-
-                  <span className="font-medium">
+                  <span className="truncate text-sm font-medium">
                     {task.assignee?.name ?? "Unassigned"}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <Flag className="h-5 w-5 text-primary" />
+            {details.map((detail) => {
+              const Icon = detail.icon;
+              return (
+                <div key={detail.label} className="flex items-start gap-3">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground">
+                    <Icon className="size-4" />
+                  </div>
 
-              <div>
-                <p className="text-xs text-muted-foreground">
-                  Project
-                </p>
-
-                <p className="font-medium">
-                  {task.project?.name}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <CalendarDays className="h-5 w-5 text-primary" />
-
-              <div>
-                <p className="text-xs text-muted-foreground">
-                  Due Date
-                </p>
-
-                <p className="font-medium">
-                  {task.dueDate
-                    ? task.dueDate.toLocaleDateString()
-                    : "No due date"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <MessageCircle className="h-5 w-5 text-primary" />
-
-              <div>
-                <p className="text-xs text-muted-foreground">
-                  Comments
-                </p>
-
-                <p className="font-medium">
-                  {task._count.comments}
-                </p>
-              </div>
-            </div>
-
+                  <div className="min-w-0">
+                    <p className="text-xs text-muted-foreground">
+                      {detail.label}
+                    </p>
+                    <p className="mt-1 truncate text-sm font-medium">
+                      {detail.value}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           <Separator />
 
           <div>
-            <h3 className="mb-2 font-semibold">
+            <h3 className="text-sm font-semibold tracking-tight">
               Description
             </h3>
 
-            <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
+            <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-muted-foreground">
               {task.description || "No description provided."}
             </p>
           </div>
 
           <Separator />
-
-          {/* Replace these with your components */}
-          {/* <TaskComments taskId={task.id} /> */}
 
           <AddCommentForm taskId={task.id} />
         </div>

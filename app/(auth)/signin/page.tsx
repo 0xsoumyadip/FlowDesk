@@ -11,65 +11,47 @@ export default async function LoginPage({
 }) {
   const { error, error_description } = await searchParams;
   const oauthError = error
-    ? error_description ?? "Google or GitHub sign-in was cancelled or failed. Please try again."
+    ? (error_description ??
+      "Google or GitHub sign-in was cancelled or failed. Please try again.")
     : null;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(154,195,215,0.25),_transparent_45%),linear-gradient(135deg,_#f8fbfd_0%,_#f0f4f8_100%)] px-4 py-5 text-slate-900 sm:px-6 lg:px-8">
-      <main className="mx-auto flex min-h-[calc(100vh-40px)] w-full max-w-6xl flex-col">
+    <main className="relative flex flex-1 items-start justify-center px-4 py-10 sm:items-center sm:py-16">
+      <div className="app-grid-bg pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_70%)]" />
 
-        <section className="flex flex-1 items-center justify-center py-8 sm:py-10 lg:py-12">
-          <div className="w-full max-w-5xl overflow-hidden rounded-[32px] border border-slate-200 bg-white/90 shadow-[0_25px_80px_-30px_rgba(15,23,42,0.35)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_90px_-28px_rgba(15,23,42,0.4)]">
-            <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
-              <div className="hidden flex-col justify-between bg-[linear-gradient(135deg,_#0b3051_0%,_#1e638a_100%)] p-8 text-white lg:flex">
-                <div>
-                  <div className="mb-4 inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-100">
-                    Welcome back
-                  </div>
-                  <h2 className="max-w-sm text-3xl font-semibold leading-tight">
-                    Pick up where your team left off.
-                  </h2>
-                  <p className="mt-3 max-w-sm text-sm leading-6 text-slate-200">
-                    Jump back into your flow with a clean, focused workspace
-                    built for everyday collaboration.
-                  </p>
-                </div>
+      <div className="relative w-full max-w-[420px]">
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_16px_40px_-24px_rgba(16,24,40,0.16)] sm:p-8">
+          {oauthError && (
+            <p
+              role="alert"
+              className="mb-5 rounded-lg border border-destructive/20 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive"
+            >
+              {oauthError}
+            </p>
+          )}
 
-                <div className="rounded-2xl border border-white/15 bg-white/10 p-4 text-sm text-slate-100">
-                  <p className="font-medium">Stay on top of your work</p>
-                  <ul className="mt-2 space-y-2 text-sm text-slate-200">
-                    <li>• Review projects in seconds</li>
-                    <li>• Keep decisions visible to the team</li>
-                    <li>• Continue with secure access</li>
-                  </ul>
-                </div>
-              </div>
+          <SignInForm />
 
-              <div className="px-6 py-8 sm:px-8 lg:px-10 lg:py-10">
-                {oauthError && (
-                  <p
-                    role="alert"
-                    className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-                  >
-                    {oauthError}
-                  </p>
-                )}
-                <SignInForm />
+          <div className="mt-6 border-t border-border pt-6">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs font-medium text-muted-foreground">
+                Or continue with
+              </span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
 
-                <div className="mt-6 border-t border-slate-200 pt-6">
-                  <div className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                    Or continue with
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <SignInOAuth provider="google" />
-                    <SignInOAuth provider="github" />
-                  </div>
-                </div>
-              </div>
+            <div className="grid grid-cols-2 gap-3">
+              <SignInOAuth provider="google" />
+              <SignInOAuth provider="github" />
             </div>
           </div>
-        </section>
-      </main>
-    </div>
+        </div>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Secure access for your FlowDesk workspace.
+        </p>
+      </div>
+    </main>
   );
 }

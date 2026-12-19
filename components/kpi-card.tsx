@@ -19,50 +19,43 @@ export default function KpiCard({
   const isPositive = change === undefined ? true : change >= 0;
 
   return (
-    <Card className="rounded-2xl border-0 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <CardContent className="flex items-center justify-between p-6">
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-muted-foreground">
-            {title}
+    <Card>
+      <CardContent className="flex items-start justify-between gap-4">
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-muted-foreground">{title}</p>
+
+          <p className="text-2xl font-semibold tracking-tight tabular-nums">
+            {value}
           </p>
 
-          <h2 className="text-4xl font-bold tracking-tight">
-            {value}
-          </h2>
-
           {(change !== undefined || description) && (
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex items-center gap-1.5 text-xs">
               {change !== undefined && (
-                <>
+                <span
+                  className={
+                    isPositive
+                      ? "inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400"
+                      : "inline-flex items-center gap-1 font-medium text-destructive"
+                  }
+                >
                   {isPositive ? (
-                    <TrendingUp className="h-4 w-4 text-green-600" />
+                    <TrendingUp className="size-3.5" />
                   ) : (
-                    <TrendingDown className="h-4 w-4 text-red-600" />
+                    <TrendingDown className="size-3.5" />
                   )}
-
-                  <span
-                    className={
-                      isPositive
-                        ? "font-medium text-green-600"
-                        : "font-medium text-red-600"
-                    }
-                  >
-                    {Math.abs(change)}%
-                  </span>
-                </>
+                  {Math.abs(change)}%
+                </span>
               )}
 
               {description && (
-                <span className="text-muted-foreground">
-                  {description}
-                </span>
+                <span className="text-muted-foreground">{description}</span>
               )}
             </div>
           )}
         </div>
 
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50">
-          <Icon className="h-8 w-8 text-[#036EFF]" />
+        <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
+          <Icon className="size-5" />
         </div>
       </CardContent>
     </Card>

@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import {
   CalendarDays,
-  Users,
-  UserRound,
   CheckCircle2,
   Clock3,
+  FolderKanban,
+  UserRound,
+  Users,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,7 @@ import { Progress } from "@/components/ui/progress";
 import { ProjectStatus, TaskStatus } from "@/lib/generated/prisma/enums";
 import { useEffect, useState } from "react";
 import Loading from "./loading";
+import EmptyState from "./empty-state";
 import { GetManyProjectsAction } from "@/action/getPorject.action";
 import { toast } from "sonner";
 import Image from "next/image";
@@ -53,7 +54,7 @@ export default function ProjectCard() {
       try {
         setLoading(true);
         const { error, result } = await GetManyProjectsAction();
-        
+
         if (error) {
           toast.error(error);
           return;
@@ -75,10 +76,10 @@ export default function ProjectCard() {
 
   async function handleDelete(id: string) {
     setLoading(true);
-    try{
-      const { error} = await RemoveProjectAction(id);
+    try {
+      const { error } = await RemoveProjectAction(id);
 
-      if(error){
+      if (error) {
         toast.error(error);
         return;
       }
@@ -90,133 +91,135 @@ export default function ProjectCard() {
     }
   }
 
+  if (loading) {
+    return <Loading />;
+  }
+
+  if (projectList.length === 0) {
+    return (
+      <EmptyState
+        icon={FolderKanban}
+        title="No projects yet"
+        description="Create a project to start tracking tasks, members, and progress."
+      />
+    );
+  }
+
   return (
-    <div>
-      {loading ? (
-        <Loading />
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {projectList.map((project) => (
-            <Card
-              key={project.id}
-              className="rounded-2xl transition-all hover:-translate-y-1 hover:shadow-lg"
-            >
-              <div className="relative mx-5 mt-5 h-14 w-14 overflow-hidden rounded-full border border-slate-200 bg-slate-100">
-                {project.image ? (
-                  <Image
-                    src={project.image}
-                    alt={project.name}
-                    fill
-                    className="object-cover"
-                    sizes="56px"
-                  />
-                ) : (
-                  <div className="h-full w-full bg-slate-200" />
-                )}
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {projectList.map((project) => {
+        const completed =
+          project.tasks.filter((task) => task.status === TaskStatus.DONE)
+            .length;
+        const progress =
+          project.tasks.length === 0
+            ? 0
+            : Math.round((completed / project.tasks.length) * 100);
+
+        return (
+          <Card
+            key={project.id}
+            className="transition-colors hover:border-muted-foreground/25"
+          >
+            <CardHeader>
+              <div className="flex items-start gap-3">
+                <div className="relative size-11 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                  {project.image ? (
+                    <Image
+                      src={project.image}
+                      alt={project.name}
+                      fill
+                      className="object-cover"
+                      sizes="44px"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                      <FolderKanban className="size-4" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
+                      {project.name}
+                    </h2>
+                    <Badge variant="secondary" className="shrink-0">
+                      {project.status.replaceAll("_", " ")}
+                    </Badge>
+                  </div>
+
+                  <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground">
+                    {project.description ?? "No description provided."}
+                  </p>
+                </div>
               </div>
-              <CardHeader className="space-y-3 px-5 pb-4 pt-3">
-                <div className="grid grid-cols-[1fr_auto] items-start gap-3">
-                  <div className="min-w-0">
-                    <h2 className="truncate text-lg font-semibold">{project.name}</h2>
+            </CardHeader>
 
-                    <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                      {project.description ?? "No description provided."}
-                    </p>
-                  </div>
-
-                  <Badge>{project.status.replace("_", " ")}</Badge>
+            <CardContent className="grid gap-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground">Progress</span>
+                  <span className="font-medium tabular-nums text-foreground">
+                    {progress}%
+                  </span>
                 </div>
-              </CardHeader>
+                <Progress value={progress} />
+              </div>
 
-              <CardContent className="grid gap-4 px-5 pb-5">
-                <div className="grid gap-2">
-                  <div className="grid grid-cols-[1fr_auto] text-sm">
-                    <span>Progress</span>
-
-                    <span>
-                      {project.tasks.length === 0
-                        ? 0
-                        : Math.round(
-                            (project.tasks.filter(
-                              (task) => task.status === TaskStatus.DONE,
-                            ).length /
-                              project.tasks.length) *
-                              100,
-                          )}
-                      %
-                    </span>
-                  </div>
-
-                  <Progress
-                    value={
-                      project.tasks.length === 0
-                        ? 0
-                        : Math.round(
-                            (project.tasks.filter(
-                              (task) => task.status === TaskStatus.DONE,
-                            ).length /
-                              project.tasks.length) *
-                              100,
-                          )
-                    }
-                  />
+              <div className="grid gap-2 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <UserRound className="size-3.5 shrink-0" />
+                  <span className="truncate text-foreground">
+                    {project.leader.name}
+                  </span>
                 </div>
 
-                <div className="grid gap-3 text-sm">
-                  <div className="grid grid-cols-[auto_1fr] items-center gap-2">
-                    <UserRound className="h-4 w-4 text-muted-foreground" />
-                    <span className="truncate">{project.leader.name}</span>
-                  </div>
-
-                  <div className="grid grid-cols-[auto_1fr] items-center gap-2">
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                    <span>{project.members.length} Members</span>
-                  </div>
-
-                  <div className="grid grid-cols-[auto_1fr] items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
-                    <span>
-                      {
-                        project.tasks.filter(
-                          (task) => task.status === TaskStatus.DONE,
-                        ).length
-                      }{" "}
-                      / {project.tasks.length} Tasks Completed
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-[auto_1fr] items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                    <span>
-                      {project.startDate.toLocaleDateString()} -{" "}
-                      {project.endDate.toLocaleDateString()}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-[auto_1fr] items-center gap-2">
-                    <Clock3 className="h-4 w-4 text-muted-foreground" />
-                    <span>
-                      Deadline: {project.endDate.toLocaleDateString()}
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <Users className="size-3.5 shrink-0" />
+                  <span>{project.members.length} members</span>
                 </div>
-              </CardContent>
 
-              <CardFooter className="grid grid-flow-col justify-end items-center gap-2 px-5 pt-0">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="size-3.5 shrink-0" />
+                  <span>
+                    {completed}/{project.tasks.length} tasks completed
+                  </span>
+                </div>
 
-                <Button variant="secondary">Edit</Button>
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="size-3.5 shrink-0" />
+                  <span>
+                    {project.startDate.toLocaleDateString()} –{" "}
+                    {project.endDate.toLocaleDateString()}
+                  </span>
+                </div>
 
-                <Button
-                  onClick={() => handleDelete(project.id)}
-                  variant="destructive"
-                >
-                  Delete
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-      )}
+                <div className="flex items-center gap-2">
+                  <Clock3 className="size-3.5 shrink-0" />
+                  <span>
+                    Deadline: {project.endDate.toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+
+            <CardFooter className="justify-end gap-2">
+              <Button variant="outline" size="sm">
+                Edit
+              </Button>
+
+              <Button
+                onClick={() => handleDelete(project.id)}
+                variant="destructive"
+                size="sm"
+              >
+                Delete
+              </Button>
+            </CardFooter>
+          </Card>
+        );
+      })}
     </div>
   );
 }

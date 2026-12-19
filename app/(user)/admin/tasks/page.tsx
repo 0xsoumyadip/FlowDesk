@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import TaskCard from "@/components/task-card";
-import BackButton from "@/components/back-button";
+
 import { FetchTasksAction } from "@/action/fetchTasks.action";
 import ErrorCard from "@/components/error-card";
+import PageHeader from "@/components/page-header";
+import TaskCard from "@/components/task-card";
+import { buttonVariants } from "@/components/ui/button";
 
 export default async function AdminTaskPage() {
   const { error, result } = await FetchTasksAction();
@@ -20,39 +21,24 @@ export default async function AdminTaskPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-8">
-      <div className="mx-auto max-w-7xl space-y-8">
-        {/* Header */}
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <BackButton />
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">
-              Task Management
-            </h1>
+    <div className="space-y-8">
+      <PageHeader
+        showBack
+        eyebrow="Admin workspace"
+        title="Task management"
+        description="Create, manage and monitor every task assigned to your team."
+        actions={
+          <Link
+            href="/admin/tasks/create"
+            className={buttonVariants({ size: "sm" })}
+          >
+            <Plus className="size-4" />
+            Add task
+          </Link>
+        }
+      />
 
-            <p className="mt-2 text-sm text-slate-500">
-              Create, manage and monitor every task assigned to your team.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button className="h-11 rounded-xl px-6">
-              <Link
-                href="/admin/tasks/create"
-                className="flex items-center justify-center"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Add Task
-              </Link>
-            </Button>
-          </div>
-        </div>
-
-        {/* Task List */}
-        <div className="space-y-5">
-          <TaskCard taskList={result ?? []} />
-        </div>
-      </div>
+      <TaskCard taskList={result ?? []} />
     </div>
   );
 }

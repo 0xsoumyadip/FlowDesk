@@ -16,18 +16,24 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import TaskDialog from "@/components/task-dialog";
+import EmptyState from "@/components/empty-state";
+import { ClipboardList } from "lucide-react";
 
 const statusStyles: Record<TaskStatus, string> = {
-  PLANNING: "bg-yellow-100 text-yellow-700",
-  IN_PROGRESS: "bg-blue-100 text-blue-700",
-  DONE: "bg-green-100 text-green-700",
-  DELAYED: "bg-red-100 text-red-700",
+  PLANNING:
+    "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  IN_PROGRESS:
+    "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+  DONE: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  DELAYED:
+    "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
 };
 
 const priorityStyles: Record<TaskPriority, string> = {
-  LOW: "bg-slate-100 text-slate-700",
-  MEDIUM: "bg-orange-100 text-orange-700",
-  HIGH: "bg-red-100 text-red-700",
+  LOW: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  MEDIUM:
+    "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+  HIGH: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
 };
 
 type TaskWithRelations = Prisma.TaskGetPayload<{
@@ -68,78 +74,86 @@ export default function TaskCard({ taskList }: TaskCardProps) {
 
   if (taskList.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground">
-        No tasks found.
-      </div>
+      <EmptyState
+        icon={ClipboardList}
+        title="No tasks yet"
+        description="New tasks assigned to you or your team will appear here."
+      />
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {taskList.map((task) => (
         <Card
           key={task.id}
-          className="rounded-2xl shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
+          className="transition-colors hover:border-muted-foreground/25"
         >
-          <CardContent className="flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:p-6">
-            <div className="flex min-w-0 items-start gap-3 sm:gap-5">
-              <div className="shrink-0 rounded-xl bg-blue-100 p-3 dark:bg-blue-950/50">
-                <Lightbulb className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+          <CardContent className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+            <button
+              type="button"
+              onClick={() => setSelectedTask(task)}
+              className="flex min-w-0 flex-1 items-start gap-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+            >
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground">
+                <Lightbulb className="size-4" />
               </div>
 
-              <div onClick={() => setSelectedTask(task)} className="min-w-0">
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="break-words text-lg font-semibold">
+                  <h3 className="text-sm font-semibold text-foreground">
                     {task.title}
                   </h3>
                   <Badge className={priorityStyles[task.priority]}>
                     {task.priority}
                   </Badge>
                   <Badge className={statusStyles[task.status]}>
-                    {task.status.replace("_", " ")}
+                    {task.status.replaceAll("_", " ")}
                   </Badge>
                 </div>
 
                 {task.description && (
-                  <p className="mt-2 break-words text-sm text-muted-foreground">
+                  <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground">
                     {task.description}
                   </p>
                 )}
               </div>
-            </div>
+            </button>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-4 lg:shrink-0 lg:flex-nowrap lg:border-0 lg:pt-0">
-              <div className="flex items-center gap-3">
-                <Avatar className="h-11 w-11 border">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-t border-border pt-4 lg:border-0 lg:pt-0">
+              <div className="flex items-center gap-2.5">
+                <Avatar className="size-8">
                   <AvatarImage src={task.assignee?.image ?? ""} />
-                  <AvatarFallback>
+                  <AvatarFallback className="text-xs font-medium">
                     {task.assignee?.name?.charAt(0) ?? "U"}
                   </AvatarFallback>
                 </Avatar>
-                <div className="hidden lg:block">
-                  <p className="text-xs text-muted-foreground">Assigned To</p>
-                  <p className="text-sm font-semibold">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">
+                    Assigned to
+                  </p>
+                  <p className="max-w-32 truncate text-xs font-medium text-foreground">
                     {task.assignee?.name ?? "Unassigned"}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Link href={`${commentsBasePath}/${task.id}/comments`}>
-                  <div className="flex cursor-pointer items-center gap-1 rounded-lg bg-muted px-3 py-2 transition-colors hover:bg-muted/70">
-                    <MessageCircle className="h-4 w-4 text-slate-600 dark:text-slate-300" />
-                    <span className="hidden text-sm font-medium text-slate-700 md:inline dark:text-slate-200">
-                      {task._count.comments}
-                    </span>
-                  </div>
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href={`${commentsBasePath}/${task.id}/comments`}
+                  className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  aria-label={`${task._count.comments} comments`}
+                >
+                  <MessageCircle className="size-4" />
+                  {task._count.comments}
                 </Link>
 
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
-                      <div className="cursor-pointer rounded-lg bg-green-50 p-2 transition hover:bg-green-100 dark:bg-green-950/40 dark:hover:bg-green-950/60">
-                        <Clock3 className="h-5 w-5 text-green-600 dark:text-green-400" />
-                      </div>
+                      <span className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                        <Clock3 className="size-4" />
+                      </span>
                     </TooltipTrigger>
                     <TooltipContent>
                       {task.dueDate

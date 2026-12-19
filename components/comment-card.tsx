@@ -3,10 +3,8 @@
 import { formatDistanceToNow } from "date-fns";
 import { MoreHorizontal, Reply, Pencil, Trash2 } from "lucide-react";
 
-import { CardContent } from "@/components/ui/card";
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import {
@@ -74,12 +72,12 @@ export default function CommentsCard({
   const showMenu = permissions.canEdit || permissions.canDelete;
 
   return (
-    <CardContent>
-      <div className="flex gap-4 border-b pb-5 last:border-none last:pb-0">
-        <Avatar className="h-11 w-11 shrink-0">
+    <div className={isReply ? "bg-muted/15 px-4 py-4 sm:px-5" : "px-4 py-4 sm:px-5"}>
+      <div className="flex gap-3">
+        <Avatar className="size-8 shrink-0">
           <AvatarImage src={comment.author.image ?? ""} />
 
-          <AvatarFallback>
+          <AvatarFallback className="text-xs font-medium">
             {(comment.author.name ?? "")
               .split(" ")
               .filter(Boolean)
@@ -90,13 +88,19 @@ export default function CommentsCard({
           </AvatarFallback>
         </Avatar>
 
-        <div className="flex-1">
-          <div className="flex items-start justify-between">
-            <div>
-              <h4 className="font-medium">{comment.author.name}</h4>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h4 className="truncate text-sm font-medium text-foreground">
+                  {comment.author.name}
+                </h4>
+                <Badge variant="secondary">
+                  {comment.author.role === "ADMIN" ? "Admin" : "Member"}
+                </Badge>
+              </div>
 
-              <p className="text-xs text-muted-foreground">
-                {comment.author.role} •{" "}
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 <span suppressHydrationWarning>{relativeTime}</span>
               </p>
             </div>
@@ -105,8 +109,8 @@ export default function CommentsCard({
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal className="h-4 w-4" />
+                    <Button variant="ghost" size="icon-sm" aria-label="Comment actions">
+                      <MoreHorizontal className="size-4" />
                     </Button>
                   }
                 />
@@ -114,14 +118,14 @@ export default function CommentsCard({
                 <DropdownMenuContent align="end">
                   {permissions.canEdit && (
                     <DropdownMenuItem>
-                      <Pencil className="mr-2 h-4 w-4" />
+                      <Pencil className="size-4" />
                       Edit
                     </DropdownMenuItem>
                   )}
 
                   {permissions.canDelete && (
-                    <DropdownMenuItem className="text-destructive focus:text-destructive">
-                      <Trash2 className="mr-2 h-4 w-4" />
+                    <DropdownMenuItem variant="destructive">
+                      <Trash2 className="size-4" />
                       Delete
                     </DropdownMenuItem>
                   )}
@@ -130,40 +134,35 @@ export default function CommentsCard({
             )}
           </div>
 
-          <p
-            className={`mt-3 whitespace-pre-wrap text-sm font-medium leading-6 ${
-              isReply ? "text-primary" : "text-foreground"
-            }`}
-          >
+          <p className="mt-2.5 text-sm leading-6 whitespace-pre-wrap text-foreground">
             {comment.body}
           </p>
 
-          <div className="mt-4 flex items-center gap-2">
-            {permissions.canReply && (
-              <>
-                {replyingTo !== comment.id && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setReplyingTo(comment.id)}
-                  >
-                    <Reply className="mr-2 h-4 w-4" />
-                    Reply
-                  </Button>
-                )}
+          {permissions.canReply && (
+            <div className="mt-2">
+              {replyingTo !== comment.id && (
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="-ml-2 text-muted-foreground"
+                  onClick={() => setReplyingTo(comment.id)}
+                >
+                  <Reply className="size-3.5" />
+                  Reply
+                </Button>
+              )}
 
-                {replyingTo === comment.id && (
-                  <ReplyForm
-                    taskId={comment.taskId}
-                    parentId={comment.id}
-                    onCancel={() => setReplyingTo(null)}
-                  />
-                )}
-              </>
-            )}
-          </div>
+              {replyingTo === comment.id && (
+                <ReplyForm
+                  taskId={comment.taskId}
+                  parentId={comment.id}
+                  onCancel={() => setReplyingTo(null)}
+                />
+              )}
+            </div>
+          )}
         </div>
       </div>
-    </CardContent>
+    </div>
   );
 }

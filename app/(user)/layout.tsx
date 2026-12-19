@@ -17,15 +17,13 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
-      {/* Sidebar */}
-      <aside className="w-20 lg:w-72 border-r bg-white shadow-md shrink-0 sticky top-0 h-screen overflow-hidden">
-        <Sidebar />
-      </aside>
+    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
+      <Sidebar />
 
-      {/* Content */}
-      <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-        {children}
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+          {children}
+        </div>
       </main>
     </div>
   );

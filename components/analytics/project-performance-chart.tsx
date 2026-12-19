@@ -10,7 +10,8 @@ import {
   YAxis,
 } from "recharts";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { GetManyProjectsAction } from "@/action/getPorject.action";
 import { toast } from "sonner";
@@ -25,7 +26,7 @@ interface ProjectPerformanceData {
 }
 
 export default function ProjectPerformanceChart() {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [projectPerformanceChart, setProjePerformanceChart] = useState<
     ProjectPerformanceData[]
   >([]);
@@ -73,18 +74,19 @@ export default function ProjectPerformanceChart() {
   }, []);
 
   return (
-    <Card className="rounded-2xl shadow-sm">
+    <Card>
       <CardHeader>
-        <CardTitle>Project Performance</CardTitle>
-
-        <p className="text-sm text-muted-foreground">
+        <CardTitle>Project performance</CardTitle>
+        <CardDescription>
           Task completion progress across projects.
-        </p>
+        </CardDescription>
       </CardHeader>
 
       <CardContent>
-        {projectPerformanceChart.length === 0 ? (
-          <div className="flex h-[350px] items-center justify-center">
+        {loading ? (
+          <Skeleton className="h-[350px] w-full rounded-lg" />
+        ) : projectPerformanceChart.length === 0 ? (
+          <div className="flex h-[350px] items-center justify-center rounded-lg border border-dashed border-border bg-muted/20">
             <p className="text-sm text-muted-foreground">
               No project data available.
             </p>
@@ -97,17 +99,24 @@ export default function ProjectPerformanceChart() {
                 layout="vertical"
                 margin={{
                   top: 10,
-                  right: 30,
-                  left: 20,
+                  right: 16,
+                  left: 8,
                   bottom: 10,
                 }}
               >
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  horizontal={false}
+                  stroke="var(--border)"
+                />
 
                 <XAxis
                   type="number"
                   domain={[0, 100]}
                   tickFormatter={(value) => `${value}%`}
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                 />
 
                 <YAxis
@@ -116,11 +125,26 @@ export default function ProjectPerformanceChart() {
                   width={120}
                   tickLine={false}
                   axisLine={false}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                 />
 
-                <Tooltip formatter={(value) => [`${value}%`, "Progress"]} />
+                <Tooltip
+                  cursor={{ fill: "var(--muted)", opacity: 0.5 }}
+                  contentStyle={{
+                    backgroundColor: "var(--popover)",
+                    borderColor: "var(--border)",
+                    borderRadius: "0.5rem",
+                    fontSize: "0.75rem",
+                    color: "var(--popover-foreground)",
+                  }}
+                  formatter={(value) => [`${value}%`, "Progress"]}
+                />
 
-                <Bar dataKey="progress" radius={[0, 6, 6, 0]} />
+                <Bar
+                  dataKey="progress"
+                  fill="var(--primary)"
+                  radius={[0, 6, 6, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

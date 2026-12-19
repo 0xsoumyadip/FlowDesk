@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CheckCircle2 } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowRight, CalendarDays, ClipboardList } from "lucide-react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { TaskPriority, TaskStatus } from "@/lib/generated/prisma/enums";
 import { useEffect, useState } from "react";
 import Loading from "@/components/loading";
-import {FetchTasksAction} from "@/action/fetchTasks.action";
+import EmptyState from "@/components/empty-state";
+import { FetchTasksAction } from "@/action/fetchTasks.action";
 import { toast } from "sonner";
 
 interface Task {
@@ -25,107 +26,103 @@ interface Task {
 }
 
 export default function RecentTasksCard() {
+  const pathname = usePathname();
+  const isAdmin = pathname.startsWith("/admin");
   const [tasksList, setTasksList] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const recentTasks = tasksList.slice(0, 3);
 
   useEffect(() => {
     async function GetTasks() {
-        setLoading(true);
-        try{
-            const { error, result} = await FetchTasksAction();
-            if(error){
-                toast.error(error);
-            }
-            if(!result){
-                toast.error("No tasks found");
-            }
-            setTasksList(result ?? []);
-        } finally {
-            setLoading(false);
+      setLoading(true);
+      try {
+        const { error, result } = await FetchTasksAction();
+        if (error) {
+          toast.error(error);
         }
+        if (!result) {
+          toast.error("No tasks found");
+        }
+        setTasksList(result ?? []);
+      } finally {
+        setLoading(false);
+      }
     }
     GetTasks();
   }, []);
 
+  if (loading) {
+    return <Loading />;
+  }
+
   return (
-    <div>
-      {loading ? (
-        <Loading />
-      ) : (
-        <Card className="rounded-2xl shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-xl">Recent Tasks</CardTitle>
+    <section className="space-y-4">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-sm font-semibold tracking-tight text-foreground">
+            Recent tasks
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Latest tasks in your workspace
+          </p>
+        </div>
 
-              <p className="mt-1 text-sm text-muted-foreground">
-                Latest tasks in your workspace
-              </p>
-            </div>
+        <Link
+          href={isAdmin ? "/admin/tasks" : "/tasks"}
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          View all
+          <ArrowRight className="size-3.5" />
+        </Link>
+      </div>
 
-            <Button variant="ghost" size="sm">
-              <Link href="/admin/tasks">
-                View All
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-          </CardHeader>
+      <Card>
+        <CardContent>
+          {recentTasks.length === 0 ? (
+            <EmptyState
+              icon={ClipboardList}
+              title="No tasks yet"
+              description="New tasks in your workspace will appear here."
+              className="border-0 bg-transparent py-10"
+            />
+          ) : (
+            <div className="divide-y divide-border">
+              {recentTasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {task.title}
+                    </p>
 
-          <CardContent>
-            {recentTasks.length === 0 ? (
-              <div className="flex min-h-40 flex-col items-center justify-center">
-                <CheckCircle2 className="mb-3 h-8 w-8 text-muted-foreground" />
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span>{task.assignee?.name ?? "Unassigned"}</span>
 
-                <p className="text-sm text-muted-foreground">No tasks found.</p>
-              </div>
-            ) : (
-              <div className="divide-y">
-                {recentTasks.map((task) => (
-                  <div
-                    key={task.id}
-                    className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
-                  >
-                    {/* Task Information */}
-
-                    <div className="min-w-0 flex-1">
-                      <Link
-                        href={`/admin/tasks/${task.id}`}
-                        className="font-medium hover:text-primary"
-                      >
-                        {task.title}
-                      </Link>
-
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                        <span>{task.assignee?.name ?? "Unassigned"}</span>
-
-                        {task.dueDate && (
-                          <div className="flex items-center gap-1">
-                            <CalendarDays className="h-3.5 w-3.5" />
-
-                            {task.dueDate.toLocaleDateString()}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Status + Priority */}
-
-                    <div className="flex flex-col items-end gap-2">
-                      <Badge variant="secondary">
-                        {task.status.replaceAll("_", " ")}
-                      </Badge>
-
-                      <span className="text-xs text-muted-foreground">
-                        {task.priority}
-                      </span>
+                      {task.dueDate && (
+                        <span className="flex items-center gap-1">
+                          <CalendarDays className="size-3.5" />
+                          {task.dueDate.toLocaleDateString()}
+                        </span>
+                      )}
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-    </div>
+
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <Badge variant="secondary">
+                      {task.status.replaceAll("_", " ")}
+                    </Badge>
+                    <span className="text-[11px] text-muted-foreground">
+                      {task.priority} priority
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </section>
   );
 }

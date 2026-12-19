@@ -16,7 +16,7 @@ export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const router = useRouter();
-  const { setSession} = useAuth();
+  const { setSession } = useAuth();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,7 +30,7 @@ export default function SignInForm() {
       setIsPending(false);
     } else {
       setSession(data?.user ?? null);
-      toast.success("User logged in successfully.");
+      toast.success("Signed in successfully.");
       router.push(
         data?.user.role === "ADMIN" ? "/admin/dashboard" : "/dashboard",
       );
@@ -38,112 +38,98 @@ export default function SignInForm() {
   }
 
   return (
-    <div className="w-full max-w-md">
+    <div className="w-full">
       <div className="mb-6">
-        <h2 className="text-3xl font-semibold tracking-tight text-slate-900">
-          Welcome back, Yash
-        </h2>
-
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Please enter your details to continue into your workspace.
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          Welcome back
+        </h1>
+        <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+          Sign in to continue to your workspace.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label
-            htmlFor="email"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Email address
-          </label>
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email address</Label>
           <Input
             type="email"
             id="email"
             name="email"
-            placeholder="Enter your email.."
-            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-[#1E638A] focus-visible:ring-2 focus-visible:ring-[#9AC3D7]/50"
+            autoComplete="email"
+            placeholder="you@company.com"
+            className="h-10"
+            required
           />
         </div>
 
-        <div className="relative">
-          <label
-            htmlFor="password"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Password
-          </label>
-          <Input
-            type={showPassword ? "text" : "password"}
-            id="password"
-            name="password"
-            placeholder="Enter your password"
-            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 pr-10 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-[#1E638A] focus-visible:ring-2 focus-visible:ring-[#9AC3D7]/50"
-          />
-
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-[2.45rem] text-slate-500 transition hover:text-slate-800"
-            aria-label={showPassword ? "Hide password" : "Show password"}
-          >
-            {showPassword ? (
-              <Eye className="size-4" />
-            ) : (
-              <EyeOff className="size-4" />
-            )}
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between gap-4 text-sm text-slate-600">
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="terms"
-              className="size-4 rounded border-slate-300 data-[state=checked]:bg-[#1E638A] data-[state=checked]:text-white"
+        <div className="space-y-1.5">
+          <Label htmlFor="password">Password</Label>
+          <div className="relative">
+            <Input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              name="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              className="h-10 pr-10"
+              required
             />
-            <Label htmlFor="terms" className="cursor-pointer font-normal">
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? (
+                <EyeOff className="size-4" />
+              ) : (
+                <Eye className="size-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 pt-0.5">
+          <div className="flex items-center gap-2">
+            <Checkbox id="remember" />
+            <Label htmlFor="remember" className="cursor-pointer font-normal text-muted-foreground">
               Remember me
             </Label>
           </div>
 
           <button
             type="button"
-            className="font-medium text-[#1E638A] transition hover:text-[#0B3051]"
+            className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
           >
-            Forgot Password
+            Forgot password?
           </button>
         </div>
 
-        <Button
-          type="submit"
-          disabled={isPending}
-          className="h-11 w-full cursor-pointer rounded-xl bg-[#0B3051] text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#09253f] hover:shadow-md"
-        >
-          {isPending ? "Signing in..." : "Log in"}
+        <Button type="submit" disabled={isPending} className="h-10 w-full">
+          {isPending ? "Signing in..." : "Sign in"}
         </Button>
+      </form>
 
-        <p className="text-center text-sm text-slate-600">
+      <div className="mt-5 space-y-2 text-center text-xs text-muted-foreground">
+        <p>
           Don&apos;t have an account?{" "}
           <Link
             href="/register"
-            type="button"
-            className="mr-1 cursor-pointer font-semibold text-[#1E638A] underline-offset-2 hover:text-[#0B3051]"
+            className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            Sign up
+            Create one
           </Link>
-          for free
         </p>
-
-        <p className="text-center text-sm text-slate-600">
+        <p>
           Received an invitation?{" "}
           <Link
             href="/activate"
-            className="font-semibold text-[#1E638A] underline-offset-2 hover:text-[#0B3051]"
+            className="font-medium text-primary underline-offset-4 hover:underline"
           >
             Activate your account
           </Link>
         </p>
-      </form>
+      </div>
     </div>
   );
 }

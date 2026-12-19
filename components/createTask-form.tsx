@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { Search, UserRound, Check } from "lucide-react";
 import { toast } from "sonner";
 import { GetOneProjectAction } from "@/action/getPorject.action";
 import type { Project } from "@/lib/generated/prisma/client";
@@ -53,7 +53,7 @@ export default function CreateTaskForm() {
 
   async function handleGetProject() {
     if (!projectName.trim()) {
-      toast.error("Enter a project name..");
+      toast.error("Enter a project name.");
       return;
     }
 
@@ -81,7 +81,7 @@ export default function CreateTaskForm() {
 
   async function handleGetUser() {
     if (!employeeId) {
-      toast.error("Eneter a employeeid..");
+      toast.error("Enter an employee ID.");
       return;
     }
 
@@ -94,7 +94,7 @@ export default function CreateTaskForm() {
         return;
       }
       if (!result) {
-        toast.error("No user found with this user name..");
+        toast.error("No user found with this employee ID.");
         setUserId("");
         setSelectedUser(null);
         return;
@@ -126,243 +126,220 @@ export default function CreateTaskForm() {
       if (error) {
         toast.error(error);
       } else {
-        toast.success("Create task successfully..");
+        toast.success("Task created successfully.");
         router.push("/admin/tasks");
       }
     } catch (err) {
       if (err instanceof APIError) {
         toast.error(err.message);
       }
-      toast.error("Failed to create new task..");
+      toast.error("Failed to create new task.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex justify-center items-start p-10">
-      <Card className="w-full max-w-7xl rounded-[15px] shadow-[0_3px_35px_rgba(0,0,0,0.08)] border-0">
-        <CardContent className="p-10 space-y-8">
-          <form onSubmit={handleClick}>
-            {/* Top Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Project Name */}
-              <div className="lg:col-span-4 space-y-3">
-                <Label className="text-[22px] font-semibold text-[#333]">
-                  Project Name
-                </Label>
+    <Card className="mx-auto w-full max-w-4xl">
+      <CardContent>
+        <form onSubmit={handleClick} className="space-y-6">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="project-search">Project</Label>
 
-                <div className="flex">
-                  <Input
-                    value={projectName}
-                    onChange={(e) => setProjectName(e.target.value)}
-                    placeholder="Search project..."
-                    className="h-[52px] rounded-r-none rounded-l-[15px] border-[1.5px] border-[#DDDDDD]"
-                  />
-
-                  <Button
-                    type="button"
-                    onClick={handleGetProject}
-                    disabled={loading}
-                    className="h-[52px] rounded-l-none rounded-r-[15px] px-5"
-                  >
-                    <Search className="h-5 w-5" />
-                  </Button>
-                </div>
-
-                {selectedProject && (
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <div>
-                      <p className="font-semibold text-slate-900">
-                        {selectedProject.name}
-                      </p>
-                    </div>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={loading}
-                      onClick={() => {
-                        setSelectedProject(null);
-                        setProjectId(selectedProject.id);
-                        setProjectName(selectedProject.name);
-                        toast.success("Project selected successfully..");
-                      }}
-                    >
-                      select
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {/* Owner */}
-              <div className="lg:col-span-4 space-y-3">
-                <Label className="text-[22px] font-semibold text-[#333]">
-                  Assigned To
-                </Label>
-
-                <div className="flex">
-                  <Input
-                    value={employeeId}
-                    onChange={(e) => setEmployeeId(e.target.value)}
-                    placeholder="Search project..."
-                    className="h-[52px] rounded-r-none rounded-l-[15px] border-[1.5px] border-[#DDDDDD]"
-                  />
-
-                  <Button
-                    type="button"
-                    onClick={handleGetUser}
-                    disabled={loading}
-                    className="h-[52px] rounded-l-none rounded-r-[15px] px-5"
-                  >
-                    <Search className="h-5 w-5" />
-                  </Button>
-                </div>
-
-                {selectedUser && (
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <div>
-                      <p className="font-semibold text-slate-900">
-                        {selectedUser.name}
-                      </p>
-                    </div>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        setSelectedUser(null);
-                        setUserId(selectedUser.id);
-                        setEmployeeId(selectedUser.employeeId ?? "");
-                        toast.success("User selected successfully..");
-                      }}
-                    >
-                      select
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {/* Dates */}
-
-              <div className="lg:col-span-2 space-y-2">
-                <Label className="text-[22px] font-semibold text-[#333]">
-                  Due Date
-                </Label>
-
+              <div className="flex gap-2">
                 <Input
-                  value={dueDate ? dueDate.toISOString().split("T")[0] : ""}
-                  onChange={(e) =>
-                    setDueDate(e.target.value ? new Date(e.target.value) : null)
-                  }
-                  type="date"
-                  className="h-[52px] rounded-[15px] border-[1.5px] border-[#DDDDDD]"
+                  id="project-search"
+                  value={projectName}
+                  onChange={(e) => setProjectName(e.target.value)}
+                  placeholder="Search project..."
                 />
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={handleGetProject}
+                  disabled={loading}
+                  aria-label="Search project"
+                >
+                  <Search className="size-4" />
+                </Button>
               </div>
+
+              {selectedProject && (
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 p-2.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="size-1.5 shrink-0 rounded-full bg-primary" />
+                    <p className="truncate text-sm font-medium">
+                      {selectedProject.name}
+                    </p>
+                  </div>
+
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    disabled={loading}
+                    onClick={() => {
+                      setSelectedProject(null);
+                      setProjectId(selectedProject.id);
+                      setProjectName(selectedProject.name);
+                      toast.success("Project selected.");
+                    }}
+                  >
+                    <Check className="size-3" />
+                    Select
+                  </Button>
+                </div>
+              )}
             </div>
 
-            {/* Title */}
-            <div className="space-y-2 mt-6">
-              <Label className="text-[22px] font-semibold text-[#333]">
-                Title
-              </Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="assignee-search">Assigned to</Label>
 
+              <div className="flex gap-2">
+                <Input
+                  id="assignee-search"
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
+                  placeholder="Employee ID..."
+                />
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={handleGetUser}
+                  disabled={loading}
+                  aria-label="Search user"
+                >
+                  <Search className="size-4" />
+                </Button>
+              </div>
+
+              {selectedUser && (
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 p-2.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <UserRound className="size-3.5 shrink-0 text-muted-foreground" />
+                    <p className="truncate text-sm font-medium">
+                      {selectedUser.name}
+                    </p>
+                  </div>
+
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedUser(null);
+                      setUserId(selectedUser.id);
+                      setEmployeeId(selectedUser.employeeId ?? "");
+                      toast.success("User selected.");
+                    }}
+                  >
+                    <Check className="size-3" />
+                    Select
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="due-date">Due date</Label>
               <Input
+                id="due-date"
+                value={dueDate ? dueDate.toISOString().split("T")[0] : ""}
+                onChange={(e) =>
+                  setDueDate(e.target.value ? new Date(e.target.value) : null)
+                }
+                type="date"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="task-title">Title</Label>
+              <Input
+                id="task-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Enter task title..."
-                className="h-[52px] rounded-[15px] border-[1.5px] border-[#DDDDDD]"
+                required
               />
             </div>
+          </div>
 
-            {/* Description */}
-            <div className="space-y-2">
-              <Label className="text-[22px] font-semibold text-[#333]">
-                Description
-              </Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="task-description">Description</Label>
+            <Textarea
+              id="task-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Add context, acceptance criteria, or notes..."
+              rows={4}
+            />
+          </div>
 
-              <Textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Enter project description..."
-                className="min-h-[106px] rounded-[15px] border-[1.5px] border-[#DDDDDD] resize-none"
-              />
-            </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Status</Label>
 
-            {/* Status & Priority */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl">
-              {/* Status */}
-              <div className="space-y-2">
-                <Label className="text-[22px] font-semibold text-[#333]">
-                  Status
-                </Label>
-
-                <Select
-                  value={status}
-                  onValueChange={(value) => setStatus(value as TaskStatus)}
-                >
-                  <SelectTrigger className="h-[52px] rounded-[12px] border border-[#D9D9D9]">
-                    <SelectValue placeholder="Select Status" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {TASK_STATUSES.map((status) => (
-                      <SelectItem key={status} value={status}>
-                        {status}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Priority */}
-              <div className="space-y-2">
-                <Label className="text-[22px] font-semibold text-[#333]">
-                  Priority
-                </Label>
-
-                <Select
-                  value={priority}
-                  onValueChange={(value) => setPriority(value as TaskPriority)}
-                >
-                  <SelectTrigger className="h-[52px] rounded-[12px] border border-[#D9D9D9]">
-                    <SelectValue placeholder="Select Priority" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {TASK_PRIORITIES.map((priority) => (
-                      <SelectItem key={priority} value={priority}>
-                        {priority}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex justify-end gap-4 pt-6">
-              <Button
-                type="button"
-                disabled={loading}
-                variant="secondary"
-                onClick={() => router.back()}
-                className="h-14 px-8 rounded-[15px] bg-[#EEF4FB] text-[#036EFF] hover:bg-[#E3EEF9]"
+              <Select
+                value={status}
+                onValueChange={(value) => setStatus(value as TaskStatus)}
               >
-                Cancel
-              </Button>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
 
-              <Button
-                type="submit"
-                disabled={loading}
-                className="h-14 px-8 rounded-[15px] bg-[#036EFF] hover:bg-[#0358d4]"
-              >
-                Save
-              </Button>
+                <SelectContent>
+                  {TASK_STATUSES.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {status.replaceAll("_", " ")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+
+            <div className="space-y-1.5">
+              <Label>Priority</Label>
+
+              <Select
+                value={priority}
+                onValueChange={(value) => setPriority(value as TaskPriority)}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select priority" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {TASK_PRIORITIES.map((priority) => (
+                    <SelectItem key={priority} value={priority}>
+                      {priority}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              disabled={loading}
+              variant="outline"
+              onClick={() => router.back()}
+            >
+              Cancel
+            </Button>
+
+            <Button type="submit" disabled={loading}>
+              {loading ? "Saving..." : "Create task"}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

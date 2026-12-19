@@ -3,8 +3,17 @@
 import Link from "next/link";
 import { buttonVariants } from "./ui/button";
 import { useAuth } from "@/lib/auth-context";
+import { cn } from "@/lib/utils";
 
-export default function GetStartedButton() {
+interface GetStartedButtonProps {
+  className?: string;
+  size?: "sm" | "default" | "lg";
+}
+
+export default function GetStartedButton({
+  className,
+  size = "sm",
+}: GetStartedButtonProps) {
   const { session } = useAuth();
 
   const normalizedRole = session?.role?.toUpperCase();
@@ -15,12 +24,12 @@ export default function GetStartedButton() {
   return (
     <Link
       href={destination}
-      className={buttonVariants({
-        size: "sm",
-        className: "hover:-translate-y-0.5",
-      })}
+      className={cn(
+        buttonVariants({ size, className: "font-medium" }),
+        className,
+      )}
     >
-      Get Started
+      {session ? "Open workspace" : "Get started"}
     </Link>
   );
 }

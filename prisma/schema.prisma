@@ -83,6 +83,7 @@ model Session {
   ipAddress String?
   userAgent String?
   userId    String
+  impersonatedBy String?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])

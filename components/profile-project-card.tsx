@@ -1,18 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Project } from "@/lib/generated/prisma/client";
 import { GetManyProjectsAction } from "@/action/getPorject.action";
 import { toast } from "sonner";
 import Loading from "@/components/loading";
+import EmptyState from "@/components/empty-state";
+import Image from "next/image";
+import { FolderKanban } from "lucide-react";
 
 export default function ProjectsCard() {
+  const pathname = usePathname();
+  const isAdmin = pathname.startsWith("/admin");
   const [projectList, setProjectList] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchProjects() {
@@ -25,7 +29,7 @@ export default function ProjectsCard() {
         }
 
         if (!result) {
-          toast.error("No Projects found.");
+          toast.error("No projects found.");
           return;
         }
 
@@ -38,48 +42,61 @@ export default function ProjectsCard() {
   }, []);
 
   return (
-    <div>
-    {loading ? <Loading /> : 
-      <Card className="w-full rounded-[20px] border-0 bg-[#FDFEFF] shadow-md">
-      <CardContent className="p-4 sm:p-6 lg:p-8">
-        {/* Header */}
-        <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-[20px] font-bold text-[#4B4B4B]">Projects</h2>
+    <Card className="w-full">
+      <CardContent>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold tracking-tight text-foreground">
+            Projects
+          </h2>
 
-          <Button
-            variant="ghost"
-            onClick={() => router.push("/admin/projects")}
-            className="h-auto p-0 text-[17px] font-bold text-[#ED2590] cursor-pointer hover:bg-transparent hover:text-[#ED2590]"
+          <Link
+            href={isAdmin ? "/admin/projects" : "/projects"}
+            className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             View all
-          </Button>
+          </Link>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-8 lg:gap-x-8 lg:gap-y-10">
-          {projectList.map((project) => (
-            <div key={project.id} className="flex flex-col items-center cursor-pointer">
-              {project.image ? (
-                <img
-                  src={project.image}
-                  alt={project.name}
-                  className="h-20 w-20 rounded-[10px] object-cover sm:h-24 sm:w-24"
-                />
-              ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-[10px] bg-slate-100 text-center text-sm text-slate-500 sm:h-24 sm:w-24">
-                  No image
+        {loading ? (
+          <Loading />
+        ) : projectList.length === 0 ? (
+          <EmptyState
+            icon={FolderKanban}
+            title="No projects"
+            description="Projects you work on will appear here."
+            className="border-0 bg-transparent py-6"
+          />
+        ) : (
+          <div className="grid grid-cols-3 gap-4">
+            {projectList.slice(0, 6).map((project) => (
+              <div
+                key={project.id}
+                className="flex min-w-0 flex-col items-center text-center"
+              >
+                <div className="relative size-14 overflow-hidden rounded-lg border border-border bg-muted">
+                  {project.image ? (
+                    <Image
+                      src={project.image}
+                      alt={project.name}
+                      fill
+                      className="object-cover"
+                      sizes="56px"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                      <FolderKanban className="size-4" />
+                    </div>
+                  )}
                 </div>
-              )}
 
-              <p className="mt-3 w-full max-w-24 text-center text-sm leading-5 tracking-[0.2px] text-[#4B4B4B]">
-                {project.name}
-              </p>
-            </div>
-          ))}
-        </div>
+                <p className="mt-2 w-full truncate text-xs leading-4 text-muted-foreground">
+                  {project.name}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </CardContent>
     </Card>
-    }
-    </div>
   );
 }

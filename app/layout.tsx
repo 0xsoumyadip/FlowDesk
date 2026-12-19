@@ -47,12 +47,12 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-background text-foreground">
         <AuthProvider session={data}>
-            <NavbarSwitcher />
-            {children}
+          <NavbarSwitcher />
+          <div className="flex flex-1 flex-col">{children}</div>
         </AuthProvider>
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" richColors closeButton />
       </body>
     </html>
   );

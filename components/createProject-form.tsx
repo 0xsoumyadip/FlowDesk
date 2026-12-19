@@ -14,10 +14,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import CreateProjectAction from "@/action/createProject.action";
 import { toast } from "sonner";
 import SearchUserAction from "@/action/searchUser.action";
-import { ImageUp } from "lucide-react";
+import { ImageUp, Search, UserMinus, UserPlus } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface User {
   id: string;
@@ -27,6 +29,7 @@ interface User {
 }
 
 export default function CreateProjectForm() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [searchResults, setSearchResults] = useState<User | null>(null);
   const [selectedMembers, setSelectedMembers] = useState<User[]>([]);
@@ -79,7 +82,7 @@ export default function CreateProjectForm() {
 
     const updatedMembers = [...selectedMembers, user];
     setSelectedMembers(updatedMembers);
-    toast.success("Member added successfullly..");
+    toast.success("Member added successfully.");
     setIsPending(false);
     setSearch("");
     setSearchResults(null);
@@ -158,271 +161,246 @@ export default function CreateProjectForm() {
   }
 
   return (
-    <div className="w-full bg-slate-50 p-8">
-      <Card className="mx-auto max-w-7xl rounded-2xl shadow-xl border-0">
-        <CardContent className="space-y-8 p-8">
-          <form onSubmit={handleSubmit}>
-            {/* Top Row */}
-            <div className="space-y-2 md:col-span-2">
-              <Label className="text-xs text-[#5E6366]">Profile Image</Label>
+    <Card className="mx-auto w-full max-w-4xl">
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-1.5">
+            <Label htmlFor="profileImage">Project image</Label>
 
-              <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                  <ImageUp className="h-5 w-5 text-blue-600" />
-                  <span className="text-sm text-gray-600">
-                    Change profile image
-                  </span>
-                </div>
-
-                <input
-                  id="profileImage"
-                  name="file"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={handleImageChange}
-                />
-
-                <label
-                  htmlFor="profileImage"
-                  className="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-                >
-                  {selectedFile ? "Change image" : "Choose image"}
-                </label>
-
-                {selectedFile && (
-                  <p className="text-xs text-muted-foreground">
-                    {selectedFile.name}
-                  </p>
-                )}
-
-                {previewUrl && (
-                  <Avatar className="h-16 w-16">
+            <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                {previewUrl ? (
+                  <Avatar className="size-11 rounded-lg">
                     <AvatarImage
                       src={previewUrl}
-                      alt="Selected profile image preview"
+                      alt="Selected project image preview"
                     />
                   </Avatar>
+                ) : (
+                  <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+                    <ImageUp className="size-4" />
+                  </div>
                 )}
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">
+                    {selectedFile ? selectedFile.name : "Upload an image"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    JPG, PNG, or WebP up to 5 MB
+                  </p>
+                </div>
               </div>
+
+              <input
+                id="profileImage"
+                name="file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={handleImageChange}
+              />
+
+              <label
+                htmlFor="profileImage"
+                className={cn(
+                  "inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-card px-3 text-[0.8125rem] font-medium text-foreground transition-colors hover:bg-muted",
+                )}
+              >
+                {selectedFile ? "Change image" : "Choose image"}
+              </label>
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-              <div className="lg:col-span-1">
-                <Label className="mb-2 block text-base font-semibold">
-                  Project Name
-                </Label>
-                <Input
-                  id="name"
-                  name="projectName"
-                  placeholder="Enter project name"
-                />
-              </div>
-
-              <div>
-                <Label className="mb-2 block text-base font-semibold">
-                  Start Date
-                </Label>
-
-                <Input
-                  type="date"
-                  name="startDate"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="h-11"
-                />
-              </div>
-
-              <div>
-                <Label className="mb-2 block text-base font-semibold">
-                  End Date
-                </Label>
-
-                <Input
-                  type="date"
-                  name="endDate"
-                  value={endDate}
-                  min={startDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="h-11"
-                />
-              </div>
-            </div>
-
-            {/* Description */}
-            <div>
-              <Label className="mb-2 block text-base font-semibold">
-                Description
-              </Label>
-
-              <Textarea
-                id="description"
-                name="description"
-                placeholder="Write project description..."
-                className="min-h-30 resize-none rounded-xl"
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="name">Project name</Label>
+              <Input
+                id="name"
+                name="projectName"
+                placeholder="Enter project name"
+                required
               />
             </div>
 
-            {/* Team Members */}
-            <div>
-              <Label className="mb-2 block text-base font-semibold">
-                Add Team Members
-              </Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                name="description"
+                placeholder="Write a short project description..."
+                className="min-h-10 resize-none"
+                rows={1}
+              />
+            </div>
 
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Search by name or email..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="flex-1"
-                />
+            <div className="space-y-1.5">
+              <Label>Start date</Label>
+              <Input
+                type="date"
+                name="startDate"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>End date</Label>
+              <Input
+                type="date"
+                name="endDate"
+                value={endDate}
+                min={startDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <Label htmlFor="member-search">Team members</Label>
+
+            <div className="flex gap-2">
+              <Input
+                id="member-search"
+                placeholder="Search by name or email..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+
+              <Button type="button" variant="outline" onClick={handleSearch}>
+                <Search className="size-4" />
+                Search
+              </Button>
+            </div>
+
+            {searchResults && (
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 p-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar className="size-9">
+                    <AvatarImage src={searchResults.image ?? ""} />
+                    <AvatarFallback>
+                      {searchResults.name.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {searchResults.name}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {searchResults.email}
+                    </p>
+                  </div>
+                </div>
 
                 <Button
                   type="button"
-                  onClick={handleSearch}
-                  className="bg-[#036EFF] hover:bg-[#0257d6]"
+                  size="sm"
+                  onClick={() => addMember(searchResults)}
+                  disabled={selectedMembers.some(
+                    (member) => member.id === searchResults.id,
+                  )}
                 >
-                  Search
+                  <UserPlus className="size-3.5" />
+                  {selectedMembers.some(
+                    (member) => member.id === searchResults.id,
+                  )
+                    ? "Added"
+                    : "Add"}
                 </Button>
               </div>
+            )}
 
-              <div className="mt-3 space-y-6">
-                {/* Search Result */}
-                {searchResults && (
-                  <div>
-                    <Label className="mb-3 block text-base font-semibold">
-                      Search Result
-                    </Label>
+            <div className="rounded-lg border border-border">
+              <div className="flex items-center justify-between border-b border-border px-3.5 py-2.5">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Selected members ({selectedMembers.length})
+                </p>
+              </div>
 
-                    <div className="rounded-xl border bg-white p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <Avatar>
-                            <AvatarImage src={searchResults.image ?? ""} />
-                            <AvatarFallback>
-                              {searchResults.name.charAt(0)}
-                            </AvatarFallback>
-                          </Avatar>
+              <div className="max-h-60 space-y-1 overflow-y-auto p-2">
+                {selectedMembers.length === 0 ? (
+                  <p className="px-1.5 py-4 text-center text-sm text-muted-foreground">
+                    No members selected yet.
+                  </p>
+                ) : (
+                  selectedMembers.map((member) => (
+                    <div
+                      key={member.id}
+                      className="flex items-center justify-between gap-3 rounded-md px-1.5 py-2 hover:bg-muted/50"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <Avatar className="size-8">
+                          <AvatarImage src={member.image ?? ""} />
+                          <AvatarFallback className="text-xs">
+                            {member.name.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
 
-                          <div>
-                            <p className="font-medium">{searchResults.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {searchResults.email}
-                            </p>
-                          </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">
+                            {member.name}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {member.email}
+                          </p>
                         </div>
-
-                        <Button
-                          type="button"
-                          onClick={() => addMember(searchResults)}
-                          disabled={selectedMembers.some(
-                            (member) => member.id === searchResults.id,
-                          )}
-                        >
-                          {selectedMembers.some(
-                            (member) => member.id === searchResults.id,
-                          )
-                            ? "Added"
-                            : "Add"}
-                        </Button>
                       </div>
+
+                      <Button
+                        type="button"
+                        size="icon-sm"
+                        variant="ghost"
+                        aria-label={`Remove ${member.name}`}
+                        onClick={() => removeMember(member.id)}
+                      >
+                        <UserMinus className="size-4" />
+                      </Button>
                     </div>
-                  </div>
+                  ))
                 )}
-
-                {/* Selected Members */}
-                <div>
-                  <Label className="mb-3 block text-base font-semibold">
-                    Selected Members ({selectedMembers.length})
-                  </Label>
-
-                  <div className="max-h-64 space-y-3 overflow-y-auto rounded-xl border bg-white p-4">
-                    {selectedMembers.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">
-                        No members selected.
-                      </p>
-                    ) : (
-                      selectedMembers.map((member) => (
-                        <div
-                          key={member.id}
-                          className="flex items-center justify-between rounded-lg border p-3"
-                        >
-                          <div className="flex items-center gap-3">
-                            <Avatar>
-                              <AvatarImage src={member.image ?? ""} />
-                              <AvatarFallback>
-                                {member.name.charAt(0)}
-                              </AvatarFallback>
-                            </Avatar>
-
-                            <div>
-                              <p className="font-medium">{member.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                {member.email}
-                              </p>
-                            </div>
-                          </div>
-
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => removeMember(member.id)}
-                          >
-                            Remove
-                          </Button>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
               </div>
             </div>
+          </div>
 
-            {/* Team Leader */}
-            <div>
-              <Label className="mb-2 block text-base font-semibold">
-                Team Leader
-              </Label>
+          <div className="space-y-1.5">
+            <Label>Team leader</Label>
 
-              <Select
-                value={leaderId}
-                onValueChange={(value) => setLeaderId(value ?? "")}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select Team Leader" />
-                </SelectTrigger>
+            <Select
+              value={leaderId}
+              onValueChange={(value) => setLeaderId(value ?? "")}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select team leader" />
+              </SelectTrigger>
 
-                <SelectContent>
-                  {selectedMembers.map((member) => (
-                    <SelectItem key={member.id} value={member.id}>
-                      {member.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+              <SelectContent>
+                {selectedMembers.map((member) => (
+                  <SelectItem key={member.id} value={member.id}>
+                    {member.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-            {/* Buttons */}
-            <div className="flex justify-end gap-4">
-              <Button
-                variant="outline"
-                className="rounded-xl px-8 py-6 text-base"
-              >
-                Cancel
-              </Button>
+          <div className="flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.back()}
+              disabled={isPending}
+            >
+              Cancel
+            </Button>
 
-              <Button
-                type="submit"
-                disabled={isPending}
-                className="rounded-xl bg-[#036EFF] px-8 py-6 text-base hover:bg-[#0257d6]"
-              >
-                Save
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Saving..." : "Create project"}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

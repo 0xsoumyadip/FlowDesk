@@ -21,10 +21,10 @@ interface TaskStatusData {
 }
 
 const STATUS_COLORS: Record<TaskStatus, string> = {
-  [TaskStatus.PLANNING]: "#94a3b8",
-  [TaskStatus.IN_PROGRESS]: "#3b82f6",
-  [TaskStatus.DONE]: "#22c55e",
-  [TaskStatus.DELAYED]: "#f59e0b",
+  [TaskStatus.PLANNING]: "var(--chart-1)",
+  [TaskStatus.IN_PROGRESS]: "var(--chart-2)",
+  [TaskStatus.DONE]: "var(--chart-3)",
+  [TaskStatus.DELAYED]: "var(--chart-4)",
 };
 
 function formatStatus(status: TaskStatus) {
@@ -35,7 +35,7 @@ function formatStatus(status: TaskStatus) {
 }
 
 export default function TaskStatusChart() {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [taskChart, setTaskChart] = useState<TaskStatusData[]>([]);
 
   useEffect(() => {
@@ -62,9 +62,9 @@ export default function TaskStatusChart() {
   const totalTasks = taskChart.reduce((total, item) => total + item.count, 0);
 
   return (
-    <Card className="rounded-2xl border-border/70 shadow-sm">
+    <Card>
       <CardHeader>
-        <CardTitle>Task Status</CardTitle>
+        <CardTitle>Task status</CardTitle>
         <CardDescription>
           Distribution of tasks by current status.
         </CardDescription>
@@ -81,7 +81,7 @@ export default function TaskStatusChart() {
             </div>
           </div>
         ) : totalTasks === 0 ? (
-          <div className="flex h-52 items-center justify-center rounded-xl border border-dashed bg-muted/30">
+          <div className="flex h-52 items-center justify-center rounded-lg border border-dashed border-border bg-muted/20">
             <p className="text-sm text-muted-foreground">
               No task data available.
             </p>
@@ -103,10 +103,20 @@ export default function TaskStatusChart() {
                     stroke="none"
                   >
                     {taskChart.map((item) => (
-                      <Cell key={item.status} fill={STATUS_COLORS[item.status]} />
+                      <Cell
+                        key={item.status}
+                        fill={STATUS_COLORS[item.status]}
+                      />
                     ))}
                   </Pie>
                   <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--popover)",
+                      borderColor: "var(--border)",
+                      borderRadius: "0.5rem",
+                      fontSize: "0.75rem",
+                      color: "var(--popover-foreground)",
+                    }}
                     formatter={(value, name) => [
                       `${value} tasks`,
                       formatStatus(name as TaskStatus),
@@ -116,26 +126,35 @@ export default function TaskStatusChart() {
               </ResponsiveContainer>
 
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                <p className="text-2xl font-semibold tracking-tight">{totalTasks}</p>
-                <p className="text-xs font-medium text-muted-foreground">Total tasks</p>
+                <p className="text-2xl font-semibold tracking-tight tabular-nums">
+                  {totalTasks}
+                </p>
+                <p className="text-xs font-medium text-muted-foreground">
+                  Total tasks
+                </p>
               </div>
             </div>
 
-            <ul className="grid grid-cols-2 gap-1.5 md:grid-cols-1" aria-label="Task status breakdown">
+            <ul
+              className="grid grid-cols-2 gap-1.5 md:grid-cols-1"
+              aria-label="Task status breakdown"
+            >
               {taskChart.map((item) => {
                 const percentage = Math.round((item.count / totalTasks) * 100);
 
                 return (
                   <li
                     key={item.status}
-                    className="rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5"
+                    className="rounded-lg border border-border bg-muted/30 px-2.5 py-1.5"
                   >
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span
                         className="size-2 shrink-0 rounded-full"
                         style={{ backgroundColor: STATUS_COLORS[item.status] }}
                       />
-                      <span className="truncate">{formatStatus(item.status)}</span>
+                      <span className="truncate">
+                        {formatStatus(item.status)}
+                      </span>
                     </div>
                     <p className="mt-1 text-sm font-semibold tabular-nums">
                       {item.count}{" "}

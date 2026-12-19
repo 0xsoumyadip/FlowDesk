@@ -35,7 +35,7 @@ export default function ReplyForm({
         return;
       }
 
-      toast.success("Replied successfully.");
+      toast.success("Reply posted.");
       setReply("");
       onCancel();
     } finally {
@@ -44,29 +44,34 @@ export default function ReplyForm({
   }
 
   return (
-    <div className="mt-4 rounded-lg border bg-muted/30 p-4">
+    <div className="mt-3 rounded-lg border border-border bg-muted/20 p-3">
       <Textarea
         placeholder="Write your reply..."
         value={reply}
         onChange={(e) => setReply(e.target.value)}
         rows={3}
+        className="min-h-20 bg-card"
       />
 
       <div className="mt-3 flex items-center justify-end gap-2">
-        <Button variant="outline" onClick={onCancel} disabled={loading}>
-          <X className="mr-2 h-4 w-4" />
+        <Button variant="outline" size="sm" onClick={onCancel} disabled={loading}>
+          <X className="size-3.5" />
           Cancel
         </Button>
 
-        <Button onClick={handleSubmit} disabled={loading || !reply.trim()}>
+        <Button
+          size="sm"
+          onClick={handleSubmit}
+          disabled={loading || !reply.trim()}
+        >
           {loading ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
               Replying...
             </>
           ) : (
             <>
-              <Send className="mr-2 h-4 w-4" />
+              <Send className="size-3.5" />
               Reply
             </>
           )}

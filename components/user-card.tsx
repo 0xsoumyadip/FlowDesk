@@ -3,7 +3,15 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Mail, Phone, Building2, Briefcase, Calendar } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  Calendar,
+  IdCard,
+  Mail,
+  Phone,
+  Users,
+} from "lucide-react";
 import { UserRole } from "@/lib/generated/prisma/enums";
 import { useEffect, useState } from "react";
 import { GetAllUser } from "@/action/getUser.action";
@@ -11,6 +19,7 @@ import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import ConfirmDialog from "@/components/confirm-dialog";
+import EmptyState from "@/components/empty-state";
 import UpdateUserAction from "@/action/updateUser.action";
 import RemoveUserAction from "@/action/removeUser.action";
 import SendEmailAction from "@/action/sendEmail.action";
@@ -68,7 +77,7 @@ export default function UserCard() {
       return;
     }
 
-    toast.success(`${selectedUser.name} is an Administration now.`);
+    toast.success(`${selectedUser.name} is an administrator now.`);
 
     const newUserList = userList.filter((user) => user.id !== selectedUser.id);
     setUserList(newUserList);
@@ -77,15 +86,15 @@ export default function UserCard() {
   }
 
   async function handleDelete() {
-    if(!selectedUser) return;
+    if (!selectedUser) return;
 
-    const { error} = await RemoveUserAction(selectedUser.id);
-    if(error) {
+    const { error } = await RemoveUserAction(selectedUser.id);
+    if (error) {
       toast.error(error);
       return;
     }
 
-    toast.success(`${selectedUser.name} is deleted successfully.`);
+    toast.success(`${selectedUser.name} was deleted.`);
     const newUserList = userList.filter((user) => user.id !== selectedUser.id);
 
     setUserList(newUserList);
@@ -110,123 +119,122 @@ export default function UserCard() {
     }
   }
 
+  if (loading) {
+    return (
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <Card key={index}>
+            <CardContent className="space-y-5">
+              <div className="flex items-center gap-3">
+                <Skeleton className="size-11 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-36" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+              <Skeleton className="h-px w-full" />
+              <div className="space-y-3">
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3.5 w-10/12" />
+                <Skeleton className="h-3.5 w-8/12" />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Skeleton className="h-8 w-20 rounded-lg" />
+                <Skeleton className="h-8 w-16 rounded-lg" />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
+  }
+
+  if (userList.length === 0) {
+    return (
+      <EmptyState
+        icon={Users}
+        title="No users yet"
+        description="Invite teammates to give them access to your workspace."
+      />
+    );
+  }
+
+  const details = (user: UserListItem) => [
+    { icon: Mail, value: user.email },
+    { icon: IdCard, value: user.employeeId || "No employee ID" },
+    { icon: Phone, value: user.phone || "No phone" },
+    { icon: Briefcase, value: user.designation || "No designation" },
+    { icon: Building2, value: user.department || "No department" },
+    {
+      icon: Calendar,
+      value: user.joiningDate
+        ? user.joiningDate.toLocaleDateString("en-GB")
+        : "No joining date",
+    },
+  ];
+
   return (
     <div>
-      {loading ? (
-        <Card className="max-w-md rounded-2xl border shadow-sm">
-          <CardContent className="space-y-5 p-5">
-            {/* Header */}
-            <div className="grid grid-cols-[auto_1fr] items-center gap-3">
-              <Skeleton className="h-14 w-14 rounded-full" />
-
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-5 w-40" />
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-6 w-20 rounded-full" />
-              </div>
-            </div>
-
-            {/* Divider */}
-            <Skeleton className="h-px w-full" />
-
-            {/* User Details */}
-            <div className="grid gap-3">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-11/12" />
-              <Skeleton className="h-4 w-10/12" />
-              <Skeleton className="h-4 w-9/12" />
-              <Skeleton className="h-4 w-8/12" />
-            </div>
-
-            {/* Buttons */}
-            <div className="grid grid-flow-col justify-end gap-2">
-              <Skeleton className="h-10 w-20 rounded-lg" />
-              <Skeleton className="h-10 w-20 rounded-lg" />
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {userList.map((user) => (
-            <div
-              key={user.id}
-              className="rounded-2xl border bg-white p-5 shadow-sm transition-all hover:shadow-lg"
-            >
-              {/* Header */}
-              <div className="grid grid-cols-[auto_1fr_auto] items-start gap-3">
-                <Avatar className="h-14 w-14">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {userList.map((user) => (
+          <Card
+            key={user.id}
+            className="transition-colors hover:border-muted-foreground/25"
+          >
+            <CardContent className="flex h-full flex-col">
+              <div className="flex items-start gap-3">
+                <Avatar className="size-11">
                   <AvatarImage src={user.image ?? ""} />
-                  <AvatarFallback className="text-lg font-semibold">
+                  <AvatarFallback className="text-sm font-semibold">
                     {user.name.charAt(0)}
                   </AvatarFallback>
                 </Avatar>
 
-                <div className="min-w-0">
-                  <h2 className="truncate text-lg font-semibold">
-                    {user.name}
-                  </h2>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
+                      {user.name}
+                    </h2>
 
-                  <p className="truncate text-sm text-muted-foreground">
-                    {user.employeeId}
+                    <Badge
+                      variant={
+                        user.role === UserRole.ADMIN ? "default" : "secondary"
+                      }
+                    >
+                      {user.role === UserRole.ADMIN ? "Admin" : "Member"}
+                    </Badge>
+                  </div>
+
+                  <p className="truncate text-xs text-muted-foreground">
+                    {user.email}
                   </p>
-
-                  <Badge
-                    className={`mt-2 ${
-                      user.role === UserRole.ADMIN
-                        ? "bg-red-100 text-red-700"
-                        : "bg-blue-100 text-blue-700"
-                    }`}
-                  >
-                    {user.role}
-                  </Badge>
                 </div>
               </div>
 
-              {/* Divider */}
-              <div className="my-4 border-t" />
+              <div className="my-4 border-t border-border" />
 
-              {/* Details */}
-              <div className="grid gap-3">
-                <div className="grid grid-cols-[auto_1fr] items-center gap-3 text-sm">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span className="truncate">{user.email}</span>
-                </div>
-
-                <div className="grid grid-cols-[auto_1fr] items-center gap-3 text-sm">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span className="truncate">{user.employeeId}</span>
-                </div>
-
-                <div className="grid grid-cols-[auto_1fr] items-center gap-3 text-sm">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  <span className="truncate">{user.phone || "Not Added"}</span>
-                </div>
-
-                <div className="grid grid-cols-[auto_1fr] items-center gap-3 text-sm">
-                  <Briefcase className="h-4 w-4 text-muted-foreground" />
-                  <span className="truncate">{user.designation}</span>
-                </div>
-
-                <div className="grid grid-cols-[auto_1fr] items-center gap-3 text-sm">
-                  <Building2 className="h-4 w-4 text-muted-foreground" />
-                  <span className="truncate">{user.department}</span>
-                </div>
-
-                <div className="grid grid-cols-[auto_1fr] items-center gap-3 text-sm">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span>
-                    {user.joiningDate
-                      ? user.joiningDate.toLocaleDateString("en-GB")
-                      : "Not Added"}
-                  </span>
-                </div>
+              <div className="grid flex-1 gap-2.5 text-sm">
+                {details(user).map((detail, index) => {
+                  const Icon = detail.icon;
+                  return (
+                    <div
+                      key={index}
+                      className="flex items-center gap-2.5 text-muted-foreground"
+                    >
+                      <Icon className="size-3.5 shrink-0" />
+                      <span className="truncate text-foreground">
+                        {detail.value}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Footer */}
-              <div className="mt-5 grid grid-flow-col justify-end gap-2">
+              <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-border pt-4">
                 {!user.emailVerified && (
                   <Button
                     variant="outline"
+                    size="sm"
                     disabled={resendingUserId === user.id}
                     onClick={() => handleResendInvitation(user)}
                   >
@@ -234,18 +242,22 @@ export default function UserCard() {
                   </Button>
                 )}
 
-                <Button
-                  className="bg-blue-300 text-blue-900 hover:bg-blue-400"
-                  onClick={() => {
-                    setDialog("upgrade");
-                    setSelectedUser(user);
-                  }}
-                >
-                  Upgrade
-                </Button>
+                {user.role !== UserRole.ADMIN && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setDialog("upgrade");
+                      setSelectedUser(user);
+                    }}
+                  >
+                    Make admin
+                  </Button>
+                )}
 
                 <Button
                   variant="destructive"
+                  size="sm"
                   onClick={() => {
                     setDialog("delete");
                     setSelectedUser(user);
@@ -254,33 +266,33 @@ export default function UserCard() {
                   Delete
                 </Button>
               </div>
-            </div>
-          ))}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
-          <ConfirmDialog
-            open={dialog === "upgrade"}
-            onOpenChange={(open) => {
-              if (!open) setDialog(null);
-            }}
-            title="Promote User"
-            description={`Are you sure you want to promote ${selectedUser?.name} to Administrator? This user will receive full administrative privileges.`}
-            confirmText="Promote"
-            onConfirm={handlUserUpgrade}
-          />
+      <ConfirmDialog
+        open={dialog === "upgrade"}
+        onOpenChange={(open) => {
+          if (!open) setDialog(null);
+        }}
+        title="Promote user"
+        description={`Promote ${selectedUser?.name} to Administrator? They will receive full administrative privileges.`}
+        confirmText="Promote"
+        onConfirm={handlUserUpgrade}
+      />
 
-          <ConfirmDialog
-            open={dialog === "delete"}
-            onOpenChange={(open) => {
-              if (!open) setDialog(null);
-            }}
-            title="Delete User"
-            description={`Delete ${selectedUser?.name}? This action cannot be undone.`}
-            confirmText="Delete"
-            variant="destructive"
-            onConfirm={handleDelete}
-          />
-        </div>
-      )}
+      <ConfirmDialog
+        open={dialog === "delete"}
+        onOpenChange={(open) => {
+          if (!open) setDialog(null);
+        }}
+        title="Delete user"
+        description={`Delete ${selectedUser?.name}? This action cannot be undone.`}
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

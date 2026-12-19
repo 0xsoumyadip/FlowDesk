@@ -74,6 +74,7 @@ export default async function RegisterAction(formData: FormData) {
     if (err instanceof APIError) {
       return { error: err.message };
     }
+    console.error(err);
     return { error: "Internal server error" };
   }
 }
