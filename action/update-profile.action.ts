@@ -39,6 +39,16 @@ export default async function UpdateProfileAction(data: UpdateProfileProps) {
         address: address || undefined,
         image: image || undefined,
       },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+        address: true,
+        phone: true,
+        designation: true,
+        role: true,
+      },
     });
 
     return { error: null, data: updatedUser };

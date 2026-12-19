@@ -5,6 +5,12 @@ import { hashedPassword } from "@/lib/bcrypt";
 import { hashInvitationOtp } from "@/lib/employee/generateInvitationToken";
 import { ActivateUserSchema } from "@/lib/validations/activateUserSchema";
 import { randomUUID } from "crypto";
+import { headers } from "next/headers";
+import {
+  checkRateLimit,
+  clearRateLimit,
+  getClientIp,
+} from "@/lib/rate-limit";
 
 interface ActivateUserActionProps {
   email: string;
@@ -12,6 +18,8 @@ interface ActivateUserActionProps {
   password: string;
   confirmPassword: string;
 }
+
+const INVALID_CODE_MESSAGE = "The verification code is invalid or expired.";
 
 export default async function ActivateUserAction({
   email,
@@ -31,21 +39,58 @@ export default async function ActivateUserAction({
       return { error: validation.error.issues[0].message };
     }
 
-    const user = await prisma.user.findUnique({
-      where: { email: validation.data.email },
-      select: { id: true },
+    const normalizedEmail = validation.data.email.trim().toLowerCase();
+    const requestHeaders = await headers();
+    const rateLimitKey = `activate:${normalizedEmail}:${getClientIp(requestHeaders)}`;
+    const rateLimit = checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000);
+
+    if (!rateLimit.allowed) {
+      return {
+        error: `Too many activation attempts. Please try again in ${Math.ceil(
+          rateLimit.retryAfterSeconds / 60,
+        )} minutes.`,
+      };
+    }
+
+    const user = await prisma.user.findFirst({
+      where: {
+        email: {
+          equals: normalizedEmail,
+          mode: "insensitive",
+        },
+      },
+      select: {
+        id: true,
+        emailVerified: true,
+        invitationToken: true,
+        invitationExpires: true,
+      },
     });
 
     if (!user) {
-      return { error: "The verification code is invalid or expired." };
+      return { error: INVALID_CODE_MESSAGE };
+    }
+
+    const otpHash = hashInvitationOtp(normalizedEmail, validation.data.otp);
+
+    if (
+      user.emailVerified ||
+      !user.invitationToken ||
+      user.invitationToken !== otpHash ||
+      !user.invitationExpires ||
+      user.invitationExpires.getTime() <= Date.now()
+    ) {
+      return { error: INVALID_CODE_MESSAGE };
     }
 
     const passwordHash = await hashedPassword(validation.data.password);
-    const otpHash = hashInvitationOtp(validation.data.email, validation.data.otp);
     const activated = await prisma.$transaction(async (tx) => {
       const consumedInvitation = await tx.user.updateMany({
         where: {
-          email: validation.data.email,
+          email: {
+            equals: normalizedEmail,
+            mode: "insensitive",
+          },
           invitationToken: otpHash,
           invitationExpires: { gt: new Date() },
         },
@@ -74,8 +119,10 @@ export default async function ActivateUserAction({
     });
 
     if (!activated) {
-      return { error: "The verification code is invalid or expired." };
+      return { error: INVALID_CODE_MESSAGE };
     }
+
+    clearRateLimit(rateLimitKey);
 
     return { error: null };
   } catch (err) {

@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { APIError } from "better-auth";
 import { refresh } from "next/cache";
 import { GetSessionAction } from "./getSession.action";
+import { CommentSchema } from "@/lib/validations/commentSchema";
 
 interface AddCommentActionProps {
   comment: string;
@@ -19,31 +20,82 @@ export async function AddCommentAction({
   try {
     const { error, session } = await GetSessionAction();
 
-    if (error) {
-      return { error };
+    if (error || !session) {
+      return { error: error ?? "Unauthorized access" };
     }
 
-    if (!session) {
-      return { error: "Unable to fetch user details." };
+    const validation = CommentSchema.safeParse({
+      body: comment,
+      taskId,
+      parentId,
+    });
+
+    if (!validation.success) {
+      return { error: validation.error.issues[0].message };
+    }
+
+    const { body, taskId: validTaskId, parentId: validParentId } =
+      validation.data;
+
+    const isAdmin = session.user.role === "ADMIN";
+
+    const task = await prisma.task.findFirst({
+      where: {
+        id: validTaskId,
+        ...(isAdmin
+          ? {}
+          : {
+              project: {
+                OR: [
+                  { ownerId: session.user.id },
+                  {
+                    members: {
+                      some: { userId: session.user.id },
+                    },
+                  },
+                ],
+              },
+            }),
+      },
+      select: { id: true },
+    });
+
+    if (!task) {
+      return { error: "Task not found or you do not have access to it." };
+    }
+
+    if (validParentId) {
+      const parent = await prisma.comment.findFirst({
+        where: { id: validParentId, taskId: validTaskId },
+        select: { id: true, parentId: true },
+      });
+
+      if (!parent) {
+        return { error: "Parent comment not found." };
+      }
+
+      if (parent.parentId) {
+        return { error: "Replies can only be one level deep." };
+      }
     }
 
     await prisma.comment.create({
       data: {
-        body: comment,
+        body,
         task: {
           connect: {
-            id: taskId,
+            id: validTaskId,
           },
         },
         author: {
           connect: {
-            id: session?.user.id,
+            id: session.user.id,
           },
         },
-        parent: parentId
+        parent: validParentId
           ? {
               connect: {
-                id: parentId,
+                id: validParentId,
               },
             }
           : undefined,

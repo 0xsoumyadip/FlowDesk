@@ -3,6 +3,8 @@
 import prisma from "@/lib/prisma";
 import { TaskSchema } from "@/lib/validations/taskSchema";
 import { APIError } from "better-auth";
+import { revalidatePath } from "next/cache";
+import { GetSessionAction } from "./getSession.action";
 
 interface CreateTaskActionProps {
   projectId: string;
@@ -15,14 +17,24 @@ interface CreateTaskActionProps {
 }
 
 export default async function CreateTaskAction(data: CreateTaskActionProps) {
-  const validation = TaskSchema.safeParse(data);
-  if (!validation.success) {
-    return {
-      error: validation.error.issues[0].message,
-    };
-  }
-
   try {
+    const { error, session } = await GetSessionAction();
+
+    if (error || !session) {
+      return { error: error ?? "Unauthorized access" };
+    }
+
+    if (session.user.role !== "ADMIN") {
+      return { error: "Only administrators can create tasks." };
+    }
+
+    const validation = TaskSchema.safeParse(data);
+    if (!validation.success) {
+      return {
+        error: validation.error.issues[0].message,
+      };
+    }
+
     const {
       projectId,
       assigneeId,
@@ -32,6 +44,27 @@ export default async function CreateTaskAction(data: CreateTaskActionProps) {
       status,
       priority,
     } = validation.data;
+
+    const project = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: { id: true },
+    });
+
+    if (!project) {
+      return { error: "Project not found." };
+    }
+
+    if (assigneeId) {
+      const assignee = await prisma.user.findUnique({
+        where: { id: assigneeId },
+        select: { id: true },
+      });
+
+      if (!assignee) {
+        return { error: "Assignee not found." };
+      }
+    }
+
     await prisma.task.create({
       data: {
         projectId,
@@ -43,6 +76,11 @@ export default async function CreateTaskAction(data: CreateTaskActionProps) {
         priority,
       },
     });
+
+    revalidatePath("/admin/tasks");
+    revalidatePath("/tasks");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/dashboard");
 
     return { error: null };
   } catch (err) {

@@ -6,13 +6,21 @@ import { useAuth } from "@/lib/auth-context";
 import { UserRound, Phone, Mail, MapPin } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useEffect, useState } from "react";
-import { User } from "@/lib/generated/prisma/client";
 import { toast } from "sonner";
 import GetUser from "@/action/getUser.action";
 
+interface ProfileUser {
+  name: string;
+  email: string;
+  image: string | null;
+  address: string | null;
+  phone: string | null;
+  designation: string | null;
+}
+
 export default function UserProfileCard() {
   const { session } = useAuth();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<ProfileUser | null>(null);
   const userName = session?.name ?? "Users";
   const initials =
     userName

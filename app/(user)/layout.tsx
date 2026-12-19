@@ -1,6 +1,5 @@
 import Sidebar from "@/components/sidebar/Sidebar";
 import { auth } from "@/lib/auth";
-import { useAuth } from "@/lib/auth-context";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -9,6 +8,13 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    redirect("/signin");
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50">

@@ -66,7 +66,7 @@ export default function CommentsCard({
   const isAuthor = currentUser?.id === comment.author.id;
 
   const permissions = {
-    canReply: currentUser?.id !== comment.author.id,
+    canReply: Boolean(currentUser?.id) && currentUser?.id !== comment.author.id,
     canEdit: isAuthor,
     canDelete: isAuthor,
   };

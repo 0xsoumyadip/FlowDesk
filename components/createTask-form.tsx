@@ -16,7 +16,7 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
 import { GetOneProjectAction } from "@/action/getPorject.action";
-import type { Project, User } from "@/lib/generated/prisma/client";
+import type { Project } from "@/lib/generated/prisma/client";
 import SearchUserAction from "@/action/searchUser.action";
 import { APIError } from "better-auth";
 import CreateTaskAction from "@/action/createTask.action";
@@ -28,12 +28,20 @@ import {
 } from "@/lib/constants/task";
 import { useRouter } from "next/navigation";
 
+interface TaskAssignee {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  employeeId: string | null;
+}
+
 export default function CreateTaskForm() {
   const [status, setStatus] = useState<TaskStatus>("PLANNING");
   const [priority, setPriority] = useState<TaskPriority>("MEDIUM");
   const [projectName, setProjectName] = useState("");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = useState<TaskAssignee | null>(null);
   const [employeeId, setEmployeeId] = useState("");
   const [projectId, setProjectId] = useState("");
   const [userId, setUserId] = useState("");

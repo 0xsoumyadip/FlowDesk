@@ -10,16 +10,29 @@ import { GetAllUser } from "@/action/getUser.action";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { User } from "@/lib/generated/prisma/client";
 import ConfirmDialog from "@/components/confirm-dialog";
 import UpdateUserAction from "@/action/updateUser.action";
 import RemoveUserAction from "@/action/removeUser.action";
 import SendEmailAction from "@/action/sendEmail.action";
 
+interface UserListItem {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  employeeId: string | null;
+  phone: string | null;
+  designation: string | null;
+  department: string | null;
+  joiningDate: Date | null;
+  role: UserRole;
+  emailVerified: boolean;
+}
+
 export default function UserCard() {
-  const [userList, setUserList] = useState<User[]>([]);
+  const [userList, setUserList] = useState<UserListItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = useState<UserListItem | null>(null);
   const [dialog, setDialog] = useState<"upgrade" | "delete" | null>(null);
   const [resendingUserId, setResendingUserId] = useState<string | null>(null);
 
@@ -79,7 +92,7 @@ export default function UserCard() {
     setDialog(null);
   }
 
-  async function handleResendInvitation(user: User) {
+  async function handleResendInvitation(user: UserListItem) {
     setResendingUserId(user.id);
     try {
       const { error } = await SendEmailAction(user.id);

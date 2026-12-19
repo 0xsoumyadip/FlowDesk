@@ -65,6 +65,16 @@ export async function FetchTasksAction() {
 
 export async function FetchTaskStatusAnalytics() {
   try {
+    const { error, session } = await GetSessionAction();
+
+    if (error || !session) {
+      return { error: error ?? "Unauthorized access" };
+    }
+
+    if (session.user.role !== "ADMIN") {
+      return { error: "Only administrators can view analytics." };
+    }
+
     const result = await prisma.task.groupBy({
       by: ["status"],
       _count: {

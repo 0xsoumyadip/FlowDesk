@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { ProjectSchema } from "@/lib/validations/projectSchema";
 import { APIError } from "better-auth";
+import { revalidatePath } from "next/cache";
 import { GetSessionAction } from "./getSession.action";
 
 interface CreateProjectActionProps {
@@ -18,6 +19,18 @@ interface CreateProjectActionProps {
 export default async function CreateProjectAction(
   data: CreateProjectActionProps,
 ) {
+  const { error, session } = await GetSessionAction();
+
+  if (error) {
+    return { error };
+  }
+  if (!session) {
+    return { error: "Unable to fetch user details." };
+  }
+  if (session.user.role !== "ADMIN") {
+    return { error: "Only administrators can create projects." };
+  }
+
   const validation = ProjectSchema.safeParse(data);
 
   if (!validation.success) {
@@ -36,14 +49,6 @@ export default async function CreateProjectAction(
     image,
   } = validation.data;
 
-  const { error, session } = await GetSessionAction();
-
-  if (error) {
-    return { error };
-  }
-  if (!session) {
-    return { error: "Unable to fetch user details." };
-  }
   try {
     await prisma.project.create({
       data: {
@@ -52,7 +57,7 @@ export default async function CreateProjectAction(
         startDate,
         endDate,
         leaderId,
-        ownerId: session?.user.id,
+        ownerId: session.user.id,
         image,
         members: {
           create: memberIds.map((userId) => {
@@ -70,6 +75,11 @@ export default async function CreateProjectAction(
         },
       },
     });
+
+    revalidatePath("/admin/projects");
+    revalidatePath("/projects");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/dashboard");
 
     return { error: null };
   } catch (err) {

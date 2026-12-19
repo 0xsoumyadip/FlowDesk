@@ -7,12 +7,10 @@ import {
 } from "@/lib/employee/generateInvitationToken";
 import { sendEmail } from "@/lib/employee/sendEmail";
 import { getEmailErrorMessage } from "@/lib/employee/email";
-import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { CreateUserSchema } from "@/lib/validations/createUserSchema";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { APIError } from "better-auth";
-import { headers } from "next/headers";
 import { GetSessionAction } from "./getSession.action";
 
 interface CreateUserActionProps {
@@ -46,13 +44,18 @@ export default async function CreateUserAction(data: CreateUserActionProps) {
       };
     }
 
-    const { name, email, joiningDate, phone, designation, department } =
+    const { name, joiningDate, phone, designation, department } =
       validation.data;
+    const email = validation.data.email.trim().toLowerCase();
 
-    const existingUser = await prisma.user.findUnique({
+    const existingUser = await prisma.user.findFirst({
       where: {
-        email,
+        email: {
+          equals: email,
+          mode: "insensitive",
+        },
       },
+      select: { id: true },
     });
 
     if (existingUser) {

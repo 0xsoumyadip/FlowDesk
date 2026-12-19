@@ -6,13 +6,34 @@ import { GetSessionAction } from "./getSession.action";
 
 export async function GetOneProjectAction(name: string) {
   try {
-    if (!name) {
+    const { error, session } = await GetSessionAction();
+
+    if (error || !session) {
+      return { error: error ?? "Unauthorized access" };
+    }
+
+    const projectName = typeof name === "string" ? name.trim() : "";
+    if (!projectName) {
       return { error: "Enter a valid name." };
     }
 
-    const result = await prisma.project.findUnique({
+    const isAdmin = session.user.role === "ADMIN";
+
+    const result = await prisma.project.findFirst({
       where: {
-        name,
+        name: projectName,
+        ...(isAdmin
+          ? {}
+          : {
+              OR: [
+                { ownerId: session.user.id },
+                {
+                  members: {
+                    some: { userId: session.user.id },
+                  },
+                },
+              ],
+            }),
       },
     });
 
