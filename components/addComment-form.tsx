@@ -23,6 +23,7 @@ export default function AddCommentForm({ taskId }: AddCommentFormProps) {
       const { error } = await AddCommentAction({ comment, taskId, parentId: null});
       if(error){
         toast.error(error);
+        return;
       }
       toast.success("Comment added.");
       setComment("");

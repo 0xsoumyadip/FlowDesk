@@ -6,8 +6,8 @@ import { APIError } from "better-auth";
 
 interface CreateTaskActionProps {
   projectId: string;
-  assigneeId: string;
-  endDate: Date | null;
+  assigneeId: string | null;
+  dueDate: Date | null;
   title: string;
   description: string;
   status: string;
@@ -35,7 +35,7 @@ export default async function CreateTaskAction(data: CreateTaskActionProps) {
     await prisma.task.create({
       data: {
         projectId,
-        assigneeId,
+        assigneeId: assigneeId || null,
         dueDate,
         title,
         description,

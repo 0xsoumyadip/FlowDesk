@@ -23,7 +23,7 @@ export default function UserCard() {
   const [dialog, setDialog] = useState<"upgrade" | "delete" | null>(null);
   const [resendingUserId, setResendingUserId] = useState<string | null>(null);
 
-  const description = useEffect(() => {
+  useEffect(() => {
     async function fetchUser() {
       setLoading(true);
       try {
@@ -52,6 +52,7 @@ export default function UserCard() {
 
     if (error) {
       toast.error(error);
+      return;
     }
 
     toast.success(`${selectedUser.name} is an Administration now.`);

@@ -11,7 +11,11 @@ export const TaskSchema = z.object({
     .optional(),
   status: z.enum(TaskStatus).default("PLANNING"),
   priority: z.enum(TaskPriority).default("MEDIUM"),
-  assigneeId: z.string().nullable().optional(),
+  assigneeId: z
+    .string()
+    .min(1, "Invalid assignee.")
+    .nullable()
+    .optional(),
   tagId: z.string().nullable().optional(),
   dueDate: z.date().nullable().optional(),
 });

@@ -10,11 +10,13 @@ export default async function AdminTaskPage() {
   const { error, result } = await FetchTasksAction();
 
   if (error) {
-    <ErrorCard
-      title="Unable to load tasks"
-      message={error}
-      retryHref="/admin/tasks"
-    />;
+    return (
+      <ErrorCard
+        title="Unable to load tasks"
+        message={error}
+        retryHref="/admin/tasks"
+      />
+    );
   }
 
   return (

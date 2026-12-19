@@ -1,7 +1,7 @@
 import BackButton from "@/components/back-button";
 import UserCard from "@/components/user-card";
 
-import { UserPlus, UsersRound } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import Link from "next/link";
 
 export default function Users() {
@@ -32,18 +32,6 @@ export default function Users() {
         </header>
 
         <section className="mt-6 rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.05)] sm:p-10">
-          <div className="flex min-h-64 flex-col items-center justify-center text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-[#E8F0FF] text-[#5570F1]">
-              <UsersRound className="size-7" />
-            </div>
-            <h2 className="mt-5 text-lg font-semibold text-[#0E2040]">
-              Your team will appear here
-            </h2>
-            <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-              Add a user to start building and managing your workspace team.
-            </p>
-          </div>
-
           <UserCard />
         </section>
       </div>

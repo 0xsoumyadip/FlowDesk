@@ -35,21 +35,24 @@ export async function GetManyProjectsAction() {
     if (!session) {
       return { error: "Unable to fetch user details" };
     }
-    const result = await prisma.project.findMany({
-      where: {
-        OR: [
-          {
-            ownerId: session.user.id,
-          },
-          {
-            members: {
-              some: {
-                userId: session.user.id
-              }
-            }
-          }
-        ]
-      },
+    const projects = await prisma.project.findMany({
+      where:
+        session.user.role === "ADMIN"
+          ? undefined
+          : {
+              OR: [
+                {
+                  ownerId: session.user.id,
+                },
+                {
+                  members: {
+                    some: {
+                      userId: session.user.id,
+                    },
+                  },
+                },
+              ],
+            },
       include: {
         leader: {
           select: {
@@ -69,7 +72,7 @@ export async function GetManyProjectsAction() {
       },
     });
 
-    return { error: null, result };
+    return { error: null, result: projects };
   } catch (err) {
     if (err instanceof APIError) {
       return { error: err.message };

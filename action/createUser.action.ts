@@ -61,26 +61,45 @@ export default async function CreateUserAction(data: CreateUserActionProps) {
       };
     }
 
-    const employeeId = await GenerateEmployeeId();
     const invitationOtp = generateInvitationOtp();
     const invitationToken = hashInvitationOtp(email, invitationOtp);
     const invitationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-    await prisma.user.create({
-      data: {
-        name,
-        email,
-        employeeId,
-        phone,
-        designation,
-        department,
-        joiningDate,
-        invitationToken,
-        invitationExpires,
-        role: "USER",
-        emailVerified: false,
-      },
-    });
+    let employeeId = "";
+    for (let attempt = 0; attempt < 5; attempt++) {
+      employeeId = await GenerateEmployeeId();
+      try {
+        await prisma.user.create({
+          data: {
+            name,
+            email,
+            employeeId,
+            phone,
+            designation,
+            department,
+            joiningDate,
+            invitationToken,
+            invitationExpires,
+            role: "USER",
+            emailVerified: false,
+          },
+        });
+        break;
+      } catch (createError) {
+        const isEmployeeIdCollision =
+          createError instanceof Prisma.PrismaClientKnownRequestError &&
+          createError.code === "P2002" &&
+          JSON.stringify(createError.meta ?? {})
+            .toLowerCase()
+            .includes("employeeid");
+
+        if (isEmployeeIdCollision && attempt < 4) {
+          continue;
+        }
+
+        throw createError;
+      }
+    }
 
     const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
     const activationUrl = `${appUrl.replace(/\/$/, "")}/activate`;

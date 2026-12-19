@@ -190,10 +190,10 @@ model Comment {
   authorId  String
   parentId  String?
 
-  task       Task     @relation(fields: [taskId], references: [id])
-  author     User     @relation("CommentAuthor", fields: [authorId], references: [id])
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author     User     @relation("CommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
 
-  parent     Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
+  parent     Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: SetNull)
   replies    Comment[] @relation("CommentReplies")
 
   createdAt DateTime @default(now())

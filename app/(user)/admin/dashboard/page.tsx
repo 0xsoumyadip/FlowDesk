@@ -28,7 +28,7 @@ const quickActions = [
   {
     title: "Add User",
     description: "Add a team member",
-    href: "/admin/users/create",
+    href: "/admin/users/create-user",
     icon: UserPlus,
   },
 ];

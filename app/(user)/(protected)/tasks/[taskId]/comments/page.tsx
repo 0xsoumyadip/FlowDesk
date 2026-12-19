@@ -6,7 +6,12 @@ import ErrorCard from "@/components/error-card";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { MessageSquare } from "lucide-react";
 
-export default async function CommentsPage({ taskId }: { taskId: string }) {
+export default async function CommentsPage({
+  params,
+}: {
+  params: Promise<{ taskId: string }>;
+}) {
+  const { taskId } = await params;
   const { error, result } = await FetchCommentsAction(taskId);
   const data = await GetSessionAction();
 
@@ -21,7 +26,7 @@ export default async function CommentsPage({ taskId }: { taskId: string }) {
       <ErrorCard
         title="Unable to load comments"
         message={error}
-        retryHref="/comments"
+        retryHref="/tasks"
       />
     );
   }

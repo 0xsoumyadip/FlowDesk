@@ -37,21 +37,19 @@ export default function CreateTaskForm() {
   const [employeeId, setEmployeeId] = useState("");
   const [projectId, setProjectId] = useState("");
   const [userId, setUserId] = useState("");
-  const [endDate, setEndDate] = useState<Date | null>(null);
+  const [dueDate, setDueDate] = useState<Date | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   async function handleGetProject() {
-    setLoading(true);
-    console.log("button clicked");
-
     if (!projectName.trim()) {
       toast.error("Enter a project name..");
       return;
     }
 
+    setLoading(true);
     try {
       const { error, result } = await GetOneProjectAction(projectName);
 
@@ -74,12 +72,12 @@ export default function CreateTaskForm() {
   }
 
   async function handleGetUser() {
-    setLoading(true);
     if (!employeeId) {
       toast.error("Eneter a employeeid..");
       return;
     }
 
+    setLoading(true);
     try {
       const { error, result } = await SearchUserAction(employeeId);
 
@@ -107,8 +105,8 @@ export default function CreateTaskForm() {
     try {
       const data = {
         projectId,
-        assigneeId: userId,
-        endDate,
+        assigneeId: userId || null,
+        dueDate,
         title,
         description,
         status,
@@ -121,7 +119,7 @@ export default function CreateTaskForm() {
         toast.error(error);
       } else {
         toast.success("Create task successfully..");
-        router.push("/admin/task");
+        router.push("/admin/tasks");
       }
     } catch (err) {
       if (err instanceof APIError) {
@@ -227,7 +225,7 @@ export default function CreateTaskForm() {
                       onClick={() => {
                         setSelectedUser(null);
                         setUserId(selectedUser.id);
-                        setEmployeeId(selectedUser.name);
+                        setEmployeeId(selectedUser.employeeId ?? "");
                         toast.success("User selected successfully..");
                       }}
                     >
@@ -245,8 +243,10 @@ export default function CreateTaskForm() {
                 </Label>
 
                 <Input
-                  value={endDate ? endDate.toISOString().split("T")[0] : ""}
-                  onChange={(e) => setEndDate(new Date(e.target.value))}
+                  value={dueDate ? dueDate.toISOString().split("T")[0] : ""}
+                  onChange={(e) =>
+                    setDueDate(e.target.value ? new Date(e.target.value) : null)
+                  }
                   type="date"
                   className="h-[52px] rounded-[15px] border-[1.5px] border-[#DDDDDD]"
                 />
@@ -338,6 +338,7 @@ export default function CreateTaskForm() {
                 type="button"
                 disabled={loading}
                 variant="secondary"
+                onClick={() => router.back()}
                 className="h-14 px-8 rounded-[15px] bg-[#EEF4FB] text-[#036EFF] hover:bg-[#E3EEF9]"
               >
                 Cancel

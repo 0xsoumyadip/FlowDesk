@@ -23,16 +23,17 @@ export default function UserProfileCard() {
       .toUpperCase() || "U";
 
   const icon = session?.role === "ADMIN" ? "⭐" : " ";
+  const sessionUserId = session?.id;
 
   useEffect(() => {
     async function FetchUser() {
       try {
-        if (!session?.id) {
+        if (!sessionUserId) {
           toast.error("Unauthorized access");
           return;
         }
 
-        const { error, result } = await GetUser(session.id);
+        const { error, result } = await GetUser(sessionUserId);
 
         if (error) {
           toast.error(error);
@@ -43,7 +44,6 @@ export default function UserProfileCard() {
           setUser(null);
           return;
         }
-        console.log(result);
         setUser(result);
       } catch (err) {
         if (err instanceof Error) {
@@ -52,7 +52,7 @@ export default function UserProfileCard() {
       }
     }
     FetchUser();
-  }, []);
+  }, [sessionUserId]);
 
   return (
     <Card className="w-full rounded-[20px] bg-[#FDFEFF] shadow-[0_4px_4px_rgba(0,0,0,0.25)]">

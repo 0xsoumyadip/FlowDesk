@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { TaskPriority, TaskStatus } from "@/lib/generated/prisma/enums";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,
@@ -14,8 +13,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "./ui/tooltip";
-import Loading from "@/components/loading";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import TaskDialog from "@/components/task-dialog";
 
 const statusStyles: Record<TaskStatus, string> = {
@@ -58,15 +57,21 @@ interface TaskCardProps {
 }
 
 export default function TaskCard({ taskList }: TaskCardProps) {
-  const [loading] = useState();
+  const pathname = usePathname();
   const [selectedTask, setSelectedTask] = useState<TaskWithRelations | null>(
     null,
   );
 
-  if (loading) return <Loading />;
+  const commentsBasePath = pathname.startsWith("/admin")
+    ? "/admin/tasks"
+    : "/tasks";
 
-  if (!taskList) {
-    toast.error("No tasks found");
+  if (taskList.length === 0) {
+    return (
+      <div className="rounded-2xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground">
+        No tasks found.
+      </div>
+    );
   }
 
   return (
@@ -120,7 +125,7 @@ export default function TaskCard({ taskList }: TaskCardProps) {
               </div>
 
               <div className="flex items-center gap-2">
-                <Link href={`/admin/tasks/${task.id}/comments`}>
+                <Link href={`${commentsBasePath}/${task.id}/comments`}>
                   <div className="flex cursor-pointer items-center gap-1 rounded-lg bg-muted px-3 py-2 transition-colors hover:bg-muted/70">
                     <MessageCircle className="h-4 w-4 text-slate-600 dark:text-slate-300" />
                     <span className="hidden text-sm font-medium text-slate-700 md:inline dark:text-slate-200">
@@ -143,20 +148,16 @@ export default function TaskCard({ taskList }: TaskCardProps) {
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
-
-                <span className="hidden whitespace-nowrap font-medium text-green-700 lg:inline dark:text-green-400">
-                  00 : 30 : 00
-                </span>
               </div>
             </div>
-            <TaskDialog
-              task={selectedTask}
-              open={!!selectedTask}
-              onClose={() => setSelectedTask(null)}
-            />
           </CardContent>
         </Card>
       ))}
+      <TaskDialog
+        task={selectedTask}
+        open={!!selectedTask}
+        onClose={() => setSelectedTask(null)}
+      />
     </div>
   );
 }
